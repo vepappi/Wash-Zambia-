@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Opaque Packaging & Facilities - Wash Zambia{% endblock %}
+
+{% block content %}
+<div class="space-y-12 pb-12">
+
+    <!-- SIGNATURE SOLID OPAQUE LAUNDRY PACKAGING GUARANTEE -->
+    <div id="packaging-section" class="bg-gradient-to-r from-blue-900 via-blue-800 to-pink-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            <div class="lg:col-span-8 space-y-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-pink-200 bg-white/10 px-3 py-1 rounded-full border border-white/10 inline-block">
+                    Hygienic &bull; Discreet &bull; Sealed Protection
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-black text-white">
+                    Signature Solid Opaque Laundry Packaging
+                </h1>
+                <p class="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-2xl">
+                    We never return your garments in transparent polythene bags. Every order is hermetically sealed in our signature <strong>solid white non-transparent bags</strong> and executive <strong>vibrant pink suit garment covers</strong> printed with the Wash Zambia logo and fresh bubbles emblem. Your clothing remains clean, fresh, and private from our facility until delivery.
+                </p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                    <div class="bg-white/15 backdrop-blur-sm p-3 rounded-xl border border-white/20 flex items-center space-x-2.5">
+                        <i class="fa-solid fa-eye-slash text-pink-300 text-base"></i>
+                        <div>
+                            <div class="font-bold text-white">100% Non-Transparent</div>
+                            <div class="text-[10px] text-blue-100">Complete Privacy</div>
+                        </div>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm p-3 rounded-xl border border-white/20 flex items-center space-x-2.5">
+                        <i class="fa-solid fa-spray-can-sparkles text-blue-200 text-base"></i>
+                        <div>
+                            <div class="font-bold text-white">Aroma-Locked</div>
+                            <div class="text-[10px] text-blue-100">Fresh Fabric Fragrance</div>
+                        </div>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm p-3 rounded-xl border border-white/20 flex items-center space-x-2.5">
+                        <i class="fa-solid fa-shield-halved text-pink-300 text-base"></i>
+                        <div>
+                            <div class="font-bold text-white">Dust &amp; Rain Proof</div>
+                            <div class="text-[10px] text-blue-100">Safe Transit</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Packaging Preview Badge with Real Suit Bag -->
+            <div class="lg:col-span-4 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-5 text-center space-y-4">
+                <div class="w-44 h-44 mx-auto rounded-2xl overflow-hidden shadow-xl border-2 border-white/30 group">
+                    <img src="{{ url_for('static', filename='images/real_pink_suit_bag.webp') }}" 
+                         alt="Wash Zambia Real Opaque Suit Bag" 
+                         class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                </div>
+                <div>
+                    <h2 class="font-black text-white text-base">Wash Zambia Standard</h2>
+                    <p class="text-xs text-blue-100 mt-1">Solid opaque packaging for all suits, dresses, and casual bundles.</p>
+                </div>
+                <a href="{{ url_for('request_service') }}" class="inline-block w-full py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs rounded-xl transition shadow">
+                    Book Pickup Now
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- REAL PHOTO GALLERY: PACKAGING & FACILITIES -->
+    <div class="space-y-6">
+        
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-3">
+            <div>
+                <span class="text-xs font-black uppercase tracking-wider text-pink-700 bg-pink-50 dark:bg-pink-950/50 dark:text-pink-300 px-3 py-1 rounded-full border border-pink-200 dark:border-pink-800 inline-block">
+                    Real Life Photos &bull; Wash Zambia Operations
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-2">
+                    Authentic Wash Zambia Facilities &amp; Packaging
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
+                    Here are the real facilities, reception lounges, delivery fleet, and signature executive packaging serving customers in Lusaka.
+                </p>
+            </div>
+            <a href="{{ url_for('request_service') }}" class="text-xs font-bold text-blue-700 hover:text-pink-600 flex items-center space-x-1">
+                <span>Book Service Today</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </a>
+        </div>
+
+        <!-- 3 LARGE REAL-PHOTO SHOWCASE CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- PHOTO 2: AUTHENTIC PINK SUIT GARMENT BAG -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition group flex flex-col justify-between">
+                <div>
+                    <div class="overflow-hidden relative h-80 sm:h-96 bg-slate-100 dark:bg-slate-800">
+                        <img src="{{ url_for('static', filename='images/real_pink_suit_bag.webp') }}" 
+                             alt="Wash Zambia Real Life Signature Pink Suit Bag" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 bg-pink-600 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow">
+                            Signature Pink Suit Bag
+                        </span>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <h3 class="font-black text-slate-900 dark:text-white text-base group-hover:text-pink-600 transition">
+                            Executive Suit Packaging &amp; Dry Cleaning
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            Every suit and executive gown is delivered on hangers sealed in our signature <strong>Wash Zambia Laundry &amp; Dry Cleaner's</strong> solid pink non-transparent garment cover for complete privacy and freshness.
+                        </p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <span class="text-[11px] text-pink-600 font-bold"><i class="fa-solid fa-shield-halved mr-1"></i> 100% Non-Transparent</span>
+                    <a href="{{ url_for('request_service') }}" class="text-xs font-bold text-blue-700 hover:text-pink-600 flex items-center space-x-1">
+                        <span>Book Suits &rarr;</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- PHOTO 3: REAL RHODESPARK STOREFRONT & MOTORCYCLE -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition group flex flex-col justify-between">
+                <div>
+                    <div class="overflow-hidden relative h-80 sm:h-96 bg-slate-100 dark:bg-slate-800">
+                        <img src="{{ url_for('static', filename='images/real_storefront.jpg') }}" 
+                             alt="Wash Zambia Real Physical Storefront Rhodespark Facility and Delivery Motorcycle" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 bg-blue-700 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow">
+                            Rhodespark Hub &bull; Plot 104
+                        </span>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <h3 class="font-black text-slate-900 dark:text-white text-base group-hover:text-blue-700 transition">
+                            Rhodespark Central Hub &amp; Express Courier
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            Our central operational facility at <strong>Plot 104, Rhodespark, Lusaka</strong>. Featuring commercial washing machines, steam press stations, and our dedicated motorbike delivery fleet.
+                        </p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <span class="text-[11px] text-blue-700 font-bold"><i class="fa-solid fa-motorcycle mr-1"></i> Lusaka Courier Fleet</span>
+                    <a href="{{ url_for('request_service') }}" class="text-xs font-bold text-pink-600 hover:text-pink-700 flex items-center space-x-1">
+                        <span>Schedule Pickup &rarr;</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- PHOTO 4: REAL COUNTER LOUNGE "WASH ON YOUR PHONE" -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition group flex flex-col justify-between">
+                <div>
+                    <div class="overflow-hidden relative h-80 sm:h-96 bg-slate-100 dark:bg-slate-800">
+                        <img src="{{ url_for('static', filename='images/real_counter_lounge.webp') }}" 
+                             alt="Wash Zambia Real Customer Reception Counter Lounge Wash on Your Phone" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 bg-blue-900 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow">
+                            Wash On Your Phone Lounge
+                        </span>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <h3 class="font-black text-slate-900 dark:text-white text-base group-hover:text-blue-700 transition">
+                            "Wash On Your Phone" Reception Counter
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            Relax in our clean reception lounge while our staff electronically tags your clothes, or track orders directly from your phone with instant automated MTN &amp; Airtel MoMo billing.
+                        </p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <span class="text-[11px] text-blue-600 font-bold"><i class="fa-solid fa-mobile-screen mr-1"></i> Mobile First</span>
+                    <a href="{{ url_for('track') }}" class="text-xs font-bold text-blue-700 hover:text-blue-800 flex items-center space-x-1">
+                        <span>Track an Order &rarr;</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

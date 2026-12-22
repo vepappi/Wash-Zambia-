@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Create Customer Account - Wash Zambia{% endblock %}
+
+{% block page_background %}
+<div class="fixed inset-0 z-0 overflow-hidden bg-blue-950" aria-hidden="true">
+    <img src="{{ url_for('static', filename='images/hero_why_choose_live.jpg') }}"
+         alt="Wash Zambia Laundry Studio"
+         class="hero-live-photo w-full h-full object-cover object-center opacity-70">
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-950/85 via-blue-900/75 to-pink-950/75"></div>
+    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-pink-500/25 blur-3xl"></div>
+    <span class="soap-bubble" style="left: 8%; width: 32px; height: 32px; animation-duration: 13s; animation-delay: -2s;"></span>
+    <span class="soap-bubble" style="left: 22%; width: 20px; height: 20px; animation-duration: 10s; animation-delay: -5s;"></span>
+    <span class="soap-bubble" style="left: 78%; width: 40px; height: 40px; animation-duration: 15s; animation-delay: -7s;"></span>
+    <span class="soap-bubble" style="left: 90%; width: 24px; height: 24px; animation-duration: 11s; animation-delay: -3s;"></span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-6">
+    <div class="auth-glass-card rounded-3xl overflow-hidden shadow-2xl border border-white/50 bg-white/95 backdrop-blur-xl grid grid-cols-1 lg:grid-cols-12">
+
+        <!-- Left Brand & Member Benefits Showcase Panel -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-blue-900 via-blue-800 to-pink-700 text-white p-8 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-pink-400/20 blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-10 top-12 w-36 h-36 rounded-full bg-blue-400/20 blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10 space-y-5">
+                <div class="flex items-center space-x-3">
+                    <div class="p-1 rounded-2xl bg-white/95 shadow-lg">
+                        <img src="{{ url_for('static', filename='images/official_logo.png') }}" alt="Wash Zambia" class="w-11 h-11 object-contain rounded-xl">
+                    </div>
+                    <div>
+                        <div class="font-black text-lg tracking-tight">WASH <span class="text-pink-300">ZAMBIA</span></div>
+                        <div class="text-[10px] uppercase tracking-widest text-blue-200 font-bold">Rhodespark Hub &bull; Lusaka</div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 pt-2">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/15 border border-white/20 text-pink-200">
+                        <i class="fa-solid fa-sparkles mr-1.5"></i> Free Customer Membership
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-black leading-tight">
+                        Fresh, Crisp Laundry Without Leaving Home.
+                    </h1>
+                    <p class="text-xs text-blue-100 leading-relaxed">
+                        Create your Wash Zambia account once and log back in anytime to schedule pickups, follow every wash stage, and manage receipts.
+                    </p>
+                </div>
+
+                <ul class="space-y-3 text-xs pt-2">
+                    <li class="flex items-center space-x-3">
+                        <span class="w-7 h-7 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-pink-200 flex-shrink-0">
+                            <i class="fa-solid fa-truck-pickup text-[11px]"></i>
+                        </span>
+                        <span class="font-semibold text-white">Fast doorstep pickup &amp; delivery in Lusaka</span>
+                    </li>
+                    <li class="flex items-center space-x-3">
+                        <span class="w-7 h-7 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-blue-200 flex-shrink-0">
+                            <i class="fa-solid fa-arrows-spin text-[11px]"></i>
+                        </span>
+                        <span class="font-semibold text-white">Live 6-stage garment status tracking</span>
+                    </li>
+                    <li class="flex items-center space-x-3">
+                        <span class="w-7 h-7 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-pink-200 flex-shrink-0">
+                            <i class="fa-solid fa-box-archive text-[11px]"></i>
+                        </span>
+                        <span class="font-semibold text-white">100% opaque private garment packaging</span>
+                    </li>
+                    <li class="flex items-center space-x-3">
+                        <span class="w-7 h-7 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-blue-200 flex-shrink-0">
+                            <i class="fa-solid fa-mobile-screen-button text-[11px]"></i>
+                        </span>
+                        <span class="font-semibold text-white">MTN MoMo, Airtel Money &amp; Zamtel pay</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="relative z-10 pt-6 mt-6 border-t border-white/15 text-[11px] text-blue-100 flex items-center justify-between">
+                <span><i class="fa-solid fa-shield-halved text-pink-300 mr-1"></i> Reliable Care Guarantee</span>
+                <span class="font-mono font-bold text-white">0972621433</span>
+            </div>
+        </div>
+
+        <!-- Right Registration Form Panel -->
+        <div class="lg:col-span-7 p-6 sm:p-8 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-200/80 pb-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Create Customer Account</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Fill in your details below to get your instant customer ID</p>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-pink-600 text-white flex items-center justify-center text-lg shadow-md flex-shrink-0">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+            </div>
+
+            <form action="{{ url_for('register', next=request.args.get('next')) }}" method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name *</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-id-card absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                        <input type="text" name="full_name" required autofocus data-wz-validate="name" data-wz-label="Full Name" value="{{ form_data.full_name if form_data else '' }}" placeholder="e.g. Kondwani Tembo"
+                               class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number *</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-phone absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                            <input type="tel" name="phone" required data-wz-validate="phone" data-wz-label="Phone number" value="{{ form_data.phone if form_data else '' }}" placeholder="e.g. 0977 000 000 or +26097..."
+                                   class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Address *</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                            <input type="email" name="email" required data-wz-validate="email" data-wz-label="Email address" value="{{ form_data.email if form_data else '' }}" placeholder="e.g. user@gmail.com"
+                                   class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username *</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-at absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                            <input type="text" name="username" required data-wz-validate="username" data-wz-label="Username" value="{{ form_data.username if form_data else '' }}" placeholder="Desired username"
+                                   class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password *</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                            <input type="password" name="password" required minlength="6" data-wz-validate="password" data-wz-label="Password" placeholder="Create password"
+                                   class="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                            <button type="button" onclick="togglePasswordVisibility(this)" aria-label="Show password" title="Show password"
+                                    class="absolute right-3 top-2.5 p-1 text-slate-400 hover:text-blue-600 transition">
+                                <i class="fa-solid fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-1">Password should not be less than 6 characters. Please create a strong password (mix uppercase, lowercase, numbers &amp; symbols).</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Delivery Address / Residence</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-location-dot absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                            <input type="text" name="address" data-wz-validate="address" data-wz-label="Residential address" value="{{ form_data.address if form_data else '' }}" placeholder="e.g. Plot 12, Kabulonga Road, Kabulonga"
+                                   class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">City</label>
+                        <input type="text" name="city" data-wz-validate="city" data-wz-label="City" value="{{ form_data.city if form_data else 'Lusaka' }}"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-gradient-to-r from-blue-700 to-pink-600 hover:from-blue-800 hover:to-pink-700 text-white font-bold text-sm rounded-xl transition shadow-lg shadow-blue-950/20 flex items-center justify-center space-x-2">
+                    <span>Complete Customer Registration</span>
+                    <i class="fa-solid fa-arrow-right text-pink-200"></i>
+                </button>
+            </form>
+
+            <div class="text-center pt-3 border-t border-slate-200/80 text-xs text-slate-500">
+                Already registered?
+                <a href="{{ url_for('login', next=request.args.get('next')) }}" class="text-blue-700 font-bold hover:underline">Log in here</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

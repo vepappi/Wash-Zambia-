@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wash Zambia Official Receipt - {{ order.order_number }}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 24px;
+        }
+        .receipt-card {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 24px;
+            margin-bottom: 24px;
+        }
+        .brand-title {
+            font-size: 26px;
+            font-weight: 900;
+            color: #1e3a8a;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+        .brand-pink {
+            color: #db2777;
+        }
+        .hub-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: #2563eb;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 4px;
+        }
+        .address-box {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .doc-title-box {
+            text-align: right;
+        }
+        .doc-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #94a3b8;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .order-num {
+            font-size: 22px;
+            font-weight: 900;
+            font-family: monospace;
+            color: #0f172a;
+            margin: 4px 0;
+        }
+        .status-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+        }
+        .status-paid {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+        .status-part {
+            background-color: #fce7f3;
+            color: #db2777;
+            border: 1px solid #fbcfe8;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+            font-size: 12px;
+        }
+        .info-title {
+            font-size: 10px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .customer-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-bottom: 24px;
+        }
+        th {
+            background-color: #f8fafc;
+            color: #475569;
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-weight: 700;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .font-mono {
+            font-family: monospace;
+        }
+        .totals-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 24px;
+        }
+        .totals-table {
+            width: 280px;
+            font-size: 13px;
+        }
+        .totals-table td {
+            padding: 6px 0;
+            border-bottom: none;
+        }
+        .total-row {
+            border-top: 2px solid #e2e8f0 !important;
+            font-size: 16px;
+            font-weight: 900;
+            color: #0f172a;
+        }
+        .paid-row {
+            color: #2563eb;
+            font-weight: 700;
+        }
+        .balance-row {
+            color: #db2777;
+            font-weight: 800;
+        }
+        .payments-list {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+            font-size: 11px;
+        }
+        .packaging-banner {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            font-size: 11px;
+            color: #1e40af;
+            line-height: 1.4;
+        }
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 16px;
+            line-height: 1.5;
+        }
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+            .receipt-card {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt-card">
+        <div class="header">
+            <div>
+                <h1 class="brand-title">WASH <span class="brand-pink">ZAMBIA</span></h1>
+                <div class="hub-tag">Rhodespark Hub &bull; Lusaka, Zambia</div>
+                <div class="address-box">
+                    Plot 104, Rhodespark, Lusaka<br>
+                    Phone: {{ settings.phone }} &bull; Email: {{ settings.email }}
+                </div>
+            </div>
+            <div class="doc-title-box">
+                <div class="doc-label">Official Laundry Receipt</div>
+                <div class="order-num">{{ order.order_number }}</div>
+                <div style="font-size: 11px; color: #64748b;">Date: <strong>{{ order.order_date[:10] }}</strong></div>
+                <div style="margin-top: 6px;">
+                    <span class="status-badge {% if order.payment_status == 'Paid' %}status-paid{% else %}status-part{% endif %}">
+                        {{ order.payment_status }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div>
+                <div class="info-title">Billed To Customer</div>
+                <div class="customer-name">{{ order.customer_name }}</div>
+                <div style="color: #64748b; font-family: monospace;">Code: {{ order.customer_code }}</div>
+                <div style="color: #64748b;">Phone: {{ order.customer_phone }}</div>
+                {% if order.customer_email %}
+                    <div style="color: #64748b;">Email: {{ order.customer_email }}</div>
+                {% endif %}
+            </div>
+            <div style="text-align: right;">
+                <div class="info-title">Service &amp; Delivery Details</div>
+                <div style="font-weight: 700; color: #0f172a;">{{ order.service_type }} Service</div>
+                <div style="color: #64748b;">Type: {{ order.delivery_type }}</div>
+                {% if order.delivery_address %}
+                    <div style="color: #64748b;">Address: {{ order.delivery_address }}</div>
+                {% endif %}
+                {% if order.due_date %}
+                    <div style="color: #64748b;">Ready By: {{ order.due_date[:16] }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 30px;">#</th>
+                    <th>Service &amp; Garment Description</th>
+                    <th class="text-center">Qty / Units</th>
+                    <th class="text-right">Unit Price</th>
+                    <th class="text-right">Total (ZMW)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for it in items %}
+                    <tr>
+                        <td class="font-mono" style="color: #94a3b8;">{{ loop.index }}</td>
+                        <td>
+                            <strong style="color: #0f172a;">{{ it.item_name }}</strong>
+                            {% if it.item_notes %}
+                                <div style="font-size: 10px; color: #94a3b8; font-style: italic;">{{ it.item_notes }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="text-center font-mono">{{ it.quantity }} {{ it.unit_type }}</td>
+                        <td class="text-right font-mono">K{{ "%.2f"|format(it.unit_price) }}</td>
+                        <td class="text-right font-mono" style="font-weight: 700;">K{{ "%.2f"|format(it.total_price) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="totals-section">
+            <table class="totals-table">
+                <tr>
+                    <td style="color: #64748b;">Subtotal:</td>
+                    <td class="text-right font-mono" style="font-weight: 700;">K{{ "%.2f"|format(order.subtotal) }}</td>
+                </tr>
+                {% if order.express_fee > 0 %}
+                    <tr>
+                        <td style="color: #64748b;">Express Surcharge:</td>
+                        <td class="text-right font-mono">+K{{ "%.2f"|format(order.express_fee) }}</td>
+                    </tr>
+                {% endif %}
+                {% if order.delivery_fee > 0 %}
+                    <tr>
+                        <td style="color: #64748b;">Delivery Fee:</td>
+                        <td class="text-right font-mono">+K{{ "%.2f"|format(order.delivery_fee) }}</td>
+                    </tr>
+                {% endif %}
+                {% if order.discount > 0 %}
+                    <tr>
+                        <td style="color: #db2777;">Discount:</td>
+                        <td class="text-right font-mono" style="color: #db2777;">-K{{ "%.2f"|format(order.discount) }}</td>
+                    </tr>
+                {% endif %}
+                <tr class="total-row">
+                    <td>Total Due:</td>
+                    <td class="text-right font-mono">K{{ "%.2f"|format(order.total_amount) }}</td>
+                </tr>
+                <tr class="paid-row">
+                    <td>Total Paid:</td>
+                    <td class="text-right font-mono">K{{ "%.2f"|format(order.paid_amount) }}</td>
+                </tr>
+                <tr class="balance-row">
+                    <td>Balance Outstanding:</td>
+                    <td class="text-right font-mono">K{{ "%.2f"|format(order.balance_due) }}</td>
+                </tr>
+            </table>
+        </div>
+
+        {% if payments %}
+            <div class="payments-list">
+                <div style="font-weight: 800; text-transform: uppercase; font-size: 10px; color: #475569; margin-bottom: 8px;">
+                    Payment Transactions Applied
+                </div>
+                {% for p in payments %}
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px; font-family: monospace;">
+                        <span>{{ p.receipt_number }} &bull; {{ p.payment_date[:10] }} &bull; {{ p.payment_method }} (Ref: {{ p.transaction_reference or 'N/A' }})</span>
+                        <strong style="color: #2563eb;">K{{ "%.2f"|format(p.amount_zmw) }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="packaging-banner">
+            <strong>Protective Packaging Guarantee:</strong> All laundry is returned clean, fresh, and sealed in solid non-transparent opaque white bags or executive navy garment bags with the Wash Zambia bubbles emblem for your complete discretion.
+        </div>
+
+        <div class="footer">
+            Thank you for choosing Wash Zambia Computerised Laundry Management System.<br>
+            Plot 104, Rhodespark, Lusaka &bull; Generated digitally on {{ now.strftime('%Y-%m-%d %H:%M') }}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,458 @@
+{% extends "base.html" %}
+
+{% block title %}Online Payment - Order {{ order.order_number }} - Wash Zambia{% endblock %}
+
+{% block extra_head %}
+<style>
+    .payment-tab-btn.active {
+        border-color: #2563eb;
+        background-color: #eff6ff;
+        color: #1e3a8a;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- Breadcrumb / Back Link -->
+    <div class="flex items-center justify-between text-xs">
+        <a href="{{ url_for('track', order_number=order.order_number) }}" class="text-blue-700 font-bold hover:underline flex items-center space-x-1">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Order Tracking ({{ order.order_number }})</span>
+        </a>
+        <span class="text-slate-400">Secure Online Checkout</span>
+    </div>
+
+    <!-- Header Banner -->
+    <div class="bg-gradient-to-r from-blue-950 via-slate-900 to-pink-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden">
+        <div class="relative z-10">
+            <span class="text-xs uppercase tracking-wider text-pink-300 font-extrabold bg-white/10 px-3 py-1 rounded-full border border-white/10 inline-block">
+                Zambian Online Gateway &bull; Rhodespark Hub
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-black mt-2 text-white">Make Online Payment</h1>
+            <p class="text-xs text-slate-300 mt-1">
+                Settle your laundry bill instantly using MTN MoMo, Airtel Money, or Zamtel Kwacha (Card: In Progress).
+            </p>
+        </div>
+        <div class="text-left sm:text-right relative z-10 bg-white/10 p-4 rounded-2xl border border-white/10 min-w-[180px]">
+            <span class="text-[11px] uppercase tracking-wider text-slate-300 block font-semibold">Remaining Balance Due</span>
+            <div class="text-2xl sm:text-3xl font-black text-pink-400 font-mono">{{ order.balance_due|currency }}</div>
+            <span class="text-[10px] text-blue-200">Total: {{ order.total_amount|currency }}</span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Left 2 Cols: Payment Form -->
+        <div class="md:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+            
+            <form id="onlinePaymentForm" action="{{ url_for('order_pay', order_id=order.id) }}" method="POST" class="space-y-6">
+                
+                <!-- Payment Method Selector -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
+                        Select Payment Method <span class="text-pink-600">*</span>
+                    </label>
+
+                    <input type="hidden" name="payment_method" id="selectedPaymentMethod" value="MTN Mobile Money">
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <!-- MTN MoMo -->
+                        <button type="button" onclick="selectMethod('MTN Mobile Money')" id="btn-mtn"
+                                class="payment-tab-btn active p-3 rounded-2xl border-2 text-center transition flex flex-col items-center justify-center space-y-1">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-black shadow-xs">
+                                MTN
+                            </div>
+                            <span class="text-xs font-bold block">MTN MoMo</span>
+                            <span class="text-[9px] text-slate-500 font-mono">*115# Push</span>
+                        </button>
+
+                        <!-- Airtel Money -->
+                        <button type="button" onclick="selectMethod('Airtel Money')" id="btn-airtel"
+                                class="payment-tab-btn p-3 rounded-2xl border-2 border-slate-200 hover:border-pink-300 text-center transition flex flex-col items-center justify-center space-y-1">
+                            <div class="w-8 h-8 rounded-full bg-pink-600 text-white flex items-center justify-center text-xs font-black shadow-xs">
+                                <i class="fa-solid fa-mobile-screen"></i>
+                            </div>
+                            <span class="text-xs font-bold block">Airtel Money</span>
+                            <span class="text-[9px] text-slate-500 font-mono">*778# Push</span>
+                        </button>
+
+                        <!-- Zamtel Kwacha -->
+                        <button type="button" onclick="selectMethod('Zamtel Kwacha')" id="btn-zamtel"
+                                class="payment-tab-btn p-3 rounded-2xl border-2 border-slate-200 hover:border-blue-300 text-center transition flex flex-col items-center justify-center space-y-1">
+                            <div class="w-8 h-8 rounded-full bg-blue-800 text-white flex items-center justify-center text-xs font-black shadow-xs">
+                                ZK
+                            </div>
+                            <span class="text-xs font-bold block">Zamtel</span>
+                            <span class="text-[9px] text-slate-500 font-mono">*344#</span>
+                        </button>
+
+                        <!-- Debit / Credit Card (In Progress) -->
+                        <button type="button" onclick="selectMethod('Card')" id="btn-card"
+                                class="payment-tab-btn p-3 rounded-2xl border-2 border-slate-200 hover:border-amber-300 text-center transition flex flex-col items-center justify-center space-y-1 relative">
+                            <span class="absolute -top-2 right-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[8px] font-black uppercase tracking-wider">
+                                In Progress
+                            </span>
+                            <div class="w-8 h-8 rounded-full bg-slate-700 text-white flex items-center justify-center text-xs font-black shadow-xs">
+                                <i class="fa-solid fa-credit-card"></i>
+                            </div>
+                            <span class="text-xs font-bold block">Card</span>
+                            <span class="text-[9px] text-amber-700 font-bold">In Progress</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Amount to Pay -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Amount to Pay (ZMW) <span class="text-pink-600">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-3 text-slate-500 font-bold text-sm">K</span>
+                        <input type="number" step="0.01" min="0.01" max="{{ "%.2f"|format(order.balance_due) }}" name="amount_zmw" id="amountInput"
+                               value="{{ "%.2f"|format(order.balance_due) }}" required
+                               class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                    </div>
+                    <p id="amountErrorMsg" class="hidden text-[11px] font-semibold text-rose-600 mt-1"></p>
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1">
+                        <span>Min: K0.01 &bull; Balance Due: <strong class="text-pink-600 font-mono">{{ order.balance_due|currency }}</strong></span>
+                        <button type="button" onclick="setFullBalance()" class="text-blue-700 font-bold hover:underline">
+                            Pay Full Balance
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Money Details Section (Default) -->
+                <div id="momoDetailsSection" class="space-y-4 p-4 rounded-2xl bg-blue-50/60 border border-blue-200">
+                    <div>
+                        <label id="phoneLabel" class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">
+                            MTN Mobile Money Phone Number <span class="text-pink-600">*</span>
+                        </label>
+                        <div class="relative">
+                            <i class="fa-solid fa-phone absolute left-3.5 top-3.5 text-blue-600 text-xs"></i>
+                            <input type="tel" name="phone_number" id="phoneInput" value="{{ order.customer_phone }}" required
+                                   placeholder="e.g. 096 123 4567 or 076 123 4567"
+                                   class="w-full pl-10 pr-4 py-2.5 bg-white border border-blue-300 rounded-xl text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                        <p id="networkHintText" class="text-[11px] font-semibold text-blue-800 mt-1.5">
+                            MTN numbers only (096 or 076). Airtel and Zamtel numbers are not allowed.
+                        </p>
+                        <p id="phoneErrorMsg" class="hidden text-[11px] font-bold text-rose-600 mt-1"></p>
+                    </div>
+
+                    <!-- Push Notification Notice -->
+                    <div class="flex items-start space-x-2 text-xs text-blue-900">
+                        <i class="fa-solid fa-bell text-pink-600 mt-0.5"></i>
+                        <div class="text-[11px] leading-relaxed">
+                            <strong id="momoProviderName">MTN MoMo</strong> will send a secure USSD payment authorization prompt to your phone. Enter your mobile money PIN to complete the transaction.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Details Section (In Progress) -->
+                <div id="cardDetailsSection" class="hidden space-y-3 p-5 rounded-2xl bg-amber-50 border border-amber-300">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 border border-amber-300 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center space-x-2">
+                                <h3 class="text-sm font-black text-slate-900">Online Card Payment</h3>
+                                <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-black uppercase tracking-wider">
+                                    In Progress
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                Visa / Mastercard online checkout is currently <strong>In Progress</strong> and is temporarily unavailable.
+                                Please select <strong>MTN MoMo</strong>, <strong>Airtel Money</strong>, or <strong>Zamtel Kwacha</strong> above to pay immediately.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="submitPaymentBtn"
+                        class="w-full py-3.5 bg-gradient-to-r from-blue-700 to-pink-600 hover:from-blue-800 hover:to-pink-700 text-white font-black text-sm rounded-xl transition shadow-lg shadow-pink-950/20 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-lock text-white"></i>
+                    <span id="btnPayText">Authorize &amp; Pay K{{ "%.2f"|format(order.balance_due) }}</span>
+                </button>
+
+                <!-- Security Guarantee -->
+                <div class="flex items-center justify-center space-x-4 text-[11px] text-slate-400 pt-2 border-t border-slate-100">
+                    <span class="flex items-center"><i class="fa-solid fa-shield-halved text-blue-600 mr-1"></i> 256-Bit SSL Encrypted</span>
+                    <span>&bull;</span>
+                    <span class="flex items-center"><i class="fa-solid fa-bolt text-pink-600 mr-1"></i> Instant Receipt Generation</span>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Right Col: Order Summary & Info -->
+        <div class="space-y-4">
+            
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <div class="flex items-center space-x-2 pb-3 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs">
+                        <i class="fa-solid fa-basket-shopping"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-900">Order Summary</h3>
+                        <span class="font-mono text-[10px] text-slate-400">{{ order.order_number }}</span>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Customer:</span>
+                        <span class="font-bold text-slate-800">{{ order.customer_name }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Service:</span>
+                        <span class="font-semibold text-slate-800">{{ order.service_type }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Pickup/Delivery:</span>
+                        <span class="text-slate-800">{{ order.delivery_type }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Order Date:</span>
+                        <span class="text-slate-800">{{ order.order_date[:10] }}</span>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Subtotal:</span>
+                        <span class="font-mono font-semibold">{{ order.subtotal|currency }}</span>
+                    </div>
+                    {% if order.delivery_fee > 0 %}
+                    <div class="flex justify-between text-slate-600">
+                        <span>Delivery Fee:</span>
+                        <span class="font-mono">+{{ order.delivery_fee|currency }}</span>
+                    </div>
+                    {% endif %}
+                    {% if order.express_fee > 0 %}
+                    <div class="flex justify-between text-slate-600">
+                        <span>Express Fee:</span>
+                        <span class="font-mono text-pink-600">+{{ order.express_fee|currency }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="flex justify-between font-bold text-slate-900 pt-1 border-t border-slate-100">
+                        <span>Total Due:</span>
+                        <span class="font-mono text-sm">{{ order.total_amount|currency }}</span>
+                    </div>
+                    <div class="flex justify-between text-blue-700 font-semibold">
+                        <span>Already Paid:</span>
+                        <span class="font-mono">{{ order.paid_amount|currency }}</span>
+                    </div>
+                    <div class="flex justify-between font-black text-pink-600 pt-1 border-t border-slate-100">
+                        <span>Balance Due:</span>
+                        <span class="font-mono text-base">{{ order.balance_due|currency }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Official Merchant Reference Card -->
+            <div class="bg-slate-900 text-white rounded-3xl p-5 border border-slate-800 text-xs space-y-2">
+                <div class="font-bold text-pink-400 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Wash Zambia Rhodespark Facility</span>
+                </div>
+                <div class="text-[11px] text-slate-300 leading-relaxed">
+                    Plot 104, Rhodespark, Lusaka &bull; Tel: {{ settings.phone }}
+                </div>
+                <div class="pt-2 border-t border-slate-800 space-y-1 font-mono text-[10px] text-slate-300">
+                    <div>MTN MoMo Merchant: <span class="text-white font-bold">{{ settings.momo_mtn }}</span></div>
+                    <div>Airtel Money Merchant: <span class="text-white font-bold">{{ settings.momo_airtel }}</span></div>
+                    <div>Zamtel Kwacha Merchant: <span class="text-white font-bold">{{ settings.momo_zamtel }}</span></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const BALANCE_DUE = {{ "%.2f"|format(order.balance_due) }};
+    const METHOD_CONFIG = {
+        'MTN Mobile Money': {
+            btnId: 'btn-mtn',
+            network: 'MTN',
+            label: 'MTN Mobile Money Phone Number *',
+            provider: 'MTN MoMo',
+            placeholder: 'e.g. 096 123 4567 or 076 123 4567',
+            hint: 'MTN numbers only (096 or 076). Airtel and Zamtel numbers are not allowed.'
+        },
+        'Airtel Money': {
+            btnId: 'btn-airtel',
+            network: 'Airtel',
+            label: 'Airtel Money Phone Number *',
+            provider: 'Airtel Money',
+            placeholder: 'e.g. 097 123 4567 or 077 123 4567',
+            hint: 'Airtel numbers only (097 or 077). MTN and Zamtel numbers are not allowed.'
+        },
+        'Zamtel Kwacha': {
+            btnId: 'btn-zamtel',
+            network: 'Zamtel',
+            label: 'Zamtel Kwacha Phone Number *',
+            provider: 'Zamtel Kwacha',
+            placeholder: 'e.g. 095 123 4567 or 075 123 4567',
+            hint: 'Zamtel numbers only (095 or 075). Airtel and MTN numbers are not allowed.'
+        }
+    };
+
+    function updatePayButtonState() {
+        const method = document.getElementById('selectedPaymentMethod').value;
+        const submitBtn = document.getElementById('submitPaymentBtn');
+        const btnText = document.getElementById('btnPayText');
+        const val = parseFloat(document.getElementById('amountInput').value);
+
+        if (method === 'Card') {
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-60', 'cursor-not-allowed', 'from-slate-500', 'to-slate-600');
+            submitBtn.classList.remove('from-blue-700', 'to-pink-600', 'hover:from-blue-800', 'hover:to-pink-700');
+            btnText.innerText = 'Card Payment In Progress (Unavailable)';
+        } else {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-60', 'cursor-not-allowed', 'from-slate-500', 'to-slate-600');
+            submitBtn.classList.add('from-blue-700', 'to-pink-600', 'hover:from-blue-800', 'hover:to-pink-700');
+            const displayAmt = Number.isFinite(val) && val > 0 ? val : 0;
+            btnText.innerText = `Authorize & Pay K${displayAmt.toFixed(2)}`;
+        }
+    }
+
+    function validatePayPhone() {
+        const method = document.getElementById('selectedPaymentMethod').value;
+        const phoneInput = document.getElementById('phoneInput');
+        const errEl = document.getElementById('phoneErrorMsg');
+        if (method === 'Card') {
+            phoneInput.setCustomValidity('');
+            errEl.classList.add('hidden');
+            return true;
+        }
+        const cfg = METHOD_CONFIG[method];
+        const res = WashValidators.validateZambianPhone(phoneInput.value, {
+            required: true,
+            expectedNetwork: cfg.network,
+            label: `${method} number`
+        });
+        if (!res.ok) {
+            phoneInput.setCustomValidity(res.error);
+            phoneInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+            errEl.textContent = res.error;
+            errEl.classList.remove('hidden');
+            return false;
+        }
+        phoneInput.setCustomValidity('');
+        phoneInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+        errEl.classList.add('hidden');
+        return true;
+    }
+
+    function validatePayAmount() {
+        const amountInput = document.getElementById('amountInput');
+        const errEl = document.getElementById('amountErrorMsg');
+        const val = Number(amountInput.value);
+        let msg = '';
+        if (!amountInput.value.trim() || !Number.isFinite(val) || val <= 0) {
+            msg = 'Payment amount must be greater than K0.00.';
+        } else if (val > BALANCE_DUE + 0.01) {
+            msg = `Payment amount cannot exceed the remaining balance of K${BALANCE_DUE.toFixed(2)}.`;
+        }
+        if (msg) {
+            amountInput.setCustomValidity(msg);
+            amountInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+            return false;
+        }
+        amountInput.setCustomValidity('');
+        amountInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+        errEl.classList.add('hidden');
+        return true;
+    }
+
+    function selectMethod(method) {
+        document.getElementById('selectedPaymentMethod').value = method;
+
+        const btns = ['btn-mtn', 'btn-airtel', 'btn-zamtel', 'btn-card'];
+        btns.forEach(id => {
+            const btn = document.getElementById(id);
+            btn.classList.remove('active', 'border-blue-600', 'bg-blue-50', 'text-blue-900', 'border-pink-500', 'bg-pink-50', 'text-pink-900');
+            btn.classList.add('border-slate-200');
+        });
+
+        const momoSection = document.getElementById('momoDetailsSection');
+        const cardSection = document.getElementById('cardDetailsSection');
+        const phoneInput = document.getElementById('phoneInput');
+
+        if (method === 'Card') {
+            document.getElementById('btn-card').classList.add('active');
+            momoSection.classList.add('hidden');
+            cardSection.classList.remove('hidden');
+            phoneInput.required = false;
+            phoneInput.setCustomValidity('');
+        } else {
+            const cfg = METHOD_CONFIG[method] || METHOD_CONFIG['MTN Mobile Money'];
+            document.getElementById(cfg.btnId).classList.add('active');
+            momoSection.classList.remove('hidden');
+            cardSection.classList.add('hidden');
+            phoneInput.required = true;
+            document.getElementById('phoneLabel').innerText = cfg.label;
+            document.getElementById('momoProviderName').innerText = cfg.provider;
+            phoneInput.placeholder = cfg.placeholder;
+            document.getElementById('networkHintText').innerText = cfg.hint;
+            if (phoneInput.value.trim()) {
+                validatePayPhone();
+            } else {
+                document.getElementById('phoneErrorMsg').classList.add('hidden');
+                phoneInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+            }
+        }
+        updatePayButtonState();
+    }
+
+    function setFullBalance() {
+        document.getElementById('amountInput').value = BALANCE_DUE.toFixed(2);
+        validatePayAmount();
+        updatePayButtonState();
+    }
+
+    document.getElementById('amountInput').addEventListener('input', function () {
+        validatePayAmount();
+        updatePayButtonState();
+    });
+
+    document.getElementById('phoneInput').addEventListener('input', validatePayPhone);
+    document.getElementById('phoneInput').addEventListener('blur', validatePayPhone);
+
+    document.getElementById('onlinePaymentForm').addEventListener('submit', function (e) {
+        const method = document.getElementById('selectedPaymentMethod').value;
+        if (method === 'Card') {
+            e.preventDefault();
+            return;
+        }
+        const okAmt = validatePayAmount();
+        const okPhone = validatePayPhone();
+        if (!okAmt || !okPhone) {
+            e.preventDefault();
+            if (!okAmt) document.getElementById('amountInput').focus();
+            else document.getElementById('phoneInput').focus();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const rawPhone = document.getElementById('phoneInput').value;
+        const norm = WashValidators.normalizeZambianPhone(rawPhone);
+        const net = WashValidators.detectZambianNetwork(norm);
+        if (net === 'Airtel') selectMethod('Airtel Money');
+        else if (net === 'Zamtel') selectMethod('Zamtel Kwacha');
+        else selectMethod('MTN Mobile Money');
+    });
+</script>
+{% endblock %}

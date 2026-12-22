@@ -1,0 +1,675 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Wash Zambia{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    {% if user_role in ['admin', 'staff'] %}
+        <!-- ============================================================== -->
+        <!-- ADMIN & STAFF OPERATIONS DASHBOARD (THEME-ADAPTIVE PRO UI)     -->
+        <!-- ============================================================== -->
+
+        <!-- EXECUTIVE OPERATIONS HUB HERO BANNER -->
+        <div class="settings-hero-banner relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+            <img src="{{ url_for('static', filename='images/hero_why_choose_live.jpg') }}"
+                 alt=""
+                 aria-hidden="true"
+                 class="absolute inset-0 w-full h-full object-cover object-center opacity-15 mix-blend-luminosity pointer-events-none">
+            <div class="absolute -right-12 -top-12 w-60 h-60 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-10 -bottom-16 w-52 h-52 rounded-full bg-pink-300/20 blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 backdrop-blur-sm text-white border border-white/25">
+                            <span class="w-2 h-2 rounded-full bg-pink-300 animate-pulse mr-2"></span>
+                            Rhodespark Central Hub &bull; Lusaka
+                        </span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 backdrop-blur-sm text-blue-100 border border-white/20">
+                            <i class="fa-solid fa-users mr-1.5 text-pink-200"></i>
+                            {{ stats.total_customers }} Registered Customer{{ '' if stats.total_customers == 1 else 's' }}
+                        </span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 backdrop-blur-sm text-blue-100 border border-white/20">
+                            <i class="fa-solid fa-calendar-day mr-1.5 text-blue-200"></i>
+                            Today: {{ stats.today_orders }} Order{{ '' if stats.today_orders == 1 else 's' }}
+                        </span>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight flex items-center space-x-2.5 text-white">
+                        <span>Operations Control Center</span>
+                        <i class="fa-solid fa-soap text-pink-200 text-xl"></i>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-blue-100">
+                        Signed in as <span class="font-extrabold text-white">{{ current_user.full_name }}</span>
+                        (<span class="capitalize text-pink-200 font-bold">{{ current_user.role }}</span>) &bull;
+                        Real-time laundry intake, garment tracking, and MoMo billing
+                    </p>
+                </div>
+
+                <!-- Quick Actions Toolbar -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <a href="{{ url_for('order_create') }}" class="px-4 py-2.5 bg-white hover:bg-pink-50 text-blue-900 text-xs font-black rounded-xl shadow-lg transition transform hover:-translate-y-0.5 flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-plus text-pink-600 text-sm"></i>
+                        <span>Record New Order</span>
+                    </a>
+                    <a href="{{ url_for('customers_list') }}" class="px-3.5 py-2.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold rounded-xl backdrop-blur-sm transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-users text-pink-200"></i>
+                        <span>Customers</span>
+                    </a>
+                    <a href="{{ url_for('payments_list') }}" class="px-3.5 py-2.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold rounded-xl backdrop-blur-sm transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-money-bill-wave text-blue-200"></i>
+                        <span>MoMo Ledger</span>
+                    </a>
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('reports') }}" class="px-3.5 py-2.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold rounded-xl backdrop-blur-sm transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-file-csv text-pink-200"></i>
+                            <span>Reports</span>
+                        </a>
+                        <a href="{{ url_for('system_settings') }}#color-preference" class="px-3.5 py-2.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold rounded-xl backdrop-blur-sm transition flex items-center space-x-1.5" title="Dashboard Color Preference & Settings">
+                            <i class="fa-solid fa-palette text-pink-200"></i>
+                            <span>Theme &amp; Colors</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- METRIC KPI CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Revenue Total -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-300 relative overflow-hidden group">
+                <div class="absolute inset-x-0 top-0 h-1 wz-accent-gradient"></div>
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-blue-50 rounded-full group-hover:scale-125 transition duration-500 pointer-events-none"></div>
+                <div class="flex items-start justify-between relative pt-1">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Total Revenue (ZMW)</span>
+                        <div class="text-2xl font-black text-slate-900 font-mono mt-1">{{ stats.total_revenue|currency }}</div>
+                        <div class="mt-2.5 flex items-center text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-lg inline-flex border border-blue-200/70">
+                            <i class="fa-solid fa-arrow-trend-up mr-1.5 text-pink-500"></i> Today: {{ stats.today_revenue|currency }}
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 text-white flex items-center justify-center text-xl shadow-md shadow-blue-900/20">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Queue -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-300 relative overflow-hidden group">
+                <div class="absolute inset-x-0 top-0 h-1 wz-accent-gradient"></div>
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-pink-50 rounded-full group-hover:scale-125 transition duration-500 pointer-events-none"></div>
+                <div class="flex items-start justify-between relative pt-1">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Active Laundry Queue</span>
+                        <div class="text-2xl font-black text-slate-900 font-mono mt-1">{{ stats.active_orders }}</div>
+                        <div class="mt-2.5 flex items-center text-[11px] font-bold text-pink-700 bg-pink-50 px-2.5 py-0.5 rounded-lg inline-flex border border-pink-200/70">
+                            <i class="fa-solid fa-spinner fa-spin mr-1.5 text-pink-500"></i> {{ stats.pending_orders }} Pending Intake
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-pink-700 text-white flex items-center justify-center text-xl shadow-md shadow-pink-900/20">
+                        <i class="fa-solid fa-shirt"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ready for Collection -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-300 relative overflow-hidden group">
+                <div class="absolute inset-x-0 top-0 h-1 wz-accent-gradient"></div>
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-blue-50 rounded-full group-hover:scale-125 transition duration-500 pointer-events-none"></div>
+                <div class="flex items-start justify-between relative pt-1">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Ready for Collection</span>
+                        <div class="text-2xl font-black text-slate-900 font-mono mt-1">{{ stats.ready_orders }}</div>
+                        <div class="mt-2.5 flex items-center text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-lg inline-flex border border-blue-200/70">
+                            <i class="fa-solid fa-box-archive mr-1.5 text-pink-500"></i> Packaged in Opaque Bags
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl wz-accent-gradient text-white flex items-center justify-center text-xl shadow-md shadow-pink-900/20">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Outstanding Balances -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-300 relative overflow-hidden group">
+                <div class="absolute inset-x-0 top-0 h-1 wz-accent-gradient"></div>
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-pink-50 rounded-full group-hover:scale-125 transition duration-500 pointer-events-none"></div>
+                <div class="flex items-start justify-between relative pt-1">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Outstanding Balances</span>
+                        <div class="text-2xl font-black {% if stats.outstanding_balance > 0 %}text-pink-600{% else %}text-slate-900{% endif %} font-mono mt-1">
+                            {{ stats.outstanding_balance|currency }}
+                        </div>
+                        <div class="mt-2.5 flex items-center text-[11px] font-bold text-pink-700 bg-pink-50 px-2.5 py-0.5 rounded-lg inline-flex border border-pink-200/70">
+                            <i class="fa-solid fa-clock-rotate-left mr-1.5 text-pink-500"></i> Due from Unsettled Orders
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-600 to-pink-800 text-white flex items-center justify-center text-xl shadow-md shadow-pink-900/20">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6-STAGE OPERATIONAL LIFECYCLE PIPELINE COUNTERS -->
+        <div class="bg-slate-900 text-white p-6 rounded-3xl shadow-xl border border-slate-800 relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-blue-600/10 blur-2xl pointer-events-none"></div>
+            <div class="relative flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-5">
+                <div>
+                    <h3 class="text-sm font-extrabold tracking-tight flex items-center space-x-2 text-white">
+                        <i class="fa-solid fa-arrows-spin text-pink-400 text-base animate-spin" style="animation-duration: 8s;"></i>
+                        <span>Live 6-Stage Garment Processing Pipeline (Rhodespark Hub)</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Click any stage below to inspect matching orders in the workflow queue</p>
+                </div>
+                <span class="text-xs font-mono font-bold px-3 py-1 bg-white/10 rounded-full text-pink-300 border border-white/10">
+                    {{ stats.total_orders }} Total Lifetime Orders
+                </span>
+            </div>
+
+            <!-- Pipeline Step Grid -->
+            <div class="relative grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {% set pipeline_stages = [
+                    ('1. Intake', 'Pending', 'Reception & Tagging', 'fa-inbox', 'text-pink-400', False),
+                    ('2. Washing', 'In Washing', 'Detergent & Sanitise', 'fa-soap', 'text-blue-400', False),
+                    ('3. Drying', 'Drying', 'Tumble / Air Dry', 'fa-wind', 'text-pink-300', False),
+                    ('4. Pressing', 'Ironing & Pressing', 'Steam Press & Fold', 'fa-shirt', 'text-blue-300', False),
+                    ('5. Ready', 'Ready for Collection', 'Opaque Packaging', 'fa-box-archive', 'text-pink-400', True),
+                    ('6. Completed', 'Completed', 'Handed Over / Delivered', 'fa-circle-check', 'text-blue-400', False)
+                ] %}
+                {% for label, status_key, subtitle, icon, color_cls, highlight in pipeline_stages %}
+                    {% set stage_count = stats.status_distribution.get(status_key, 0) %}
+                    <a href="{{ url_for('orders_list', status=status_key) }}"
+                       class="bg-slate-800/80 p-3.5 rounded-2xl border {% if highlight or stage_count > 0 %}border-pink-500/50 shadow-md shadow-pink-950/30{% else %}border-slate-700/80{% endif %} flex flex-col justify-between hover:bg-slate-800 hover:-translate-y-0.5 transition group">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black uppercase tracking-wider {{ color_cls }}">{{ label }}</span>
+                            <i class="fa-solid {{ icon }} {% if stage_count > 0 %}{{ color_cls }}{% else %}text-slate-500{% endif %} text-xs group-hover:scale-110 transition"></i>
+                        </div>
+                        <div class="my-2">
+                            <span class="text-2xl font-black font-mono {% if highlight and stage_count > 0 %}text-pink-300{% else %}text-white{% endif %}">{{ stage_count }}</span>
+                        </div>
+                        <span class="text-[10px] {% if highlight %}text-pink-300 font-medium{% else %}text-slate-400{% endif %}">{{ subtitle }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- BRANDED OPAQUE PACKAGING & FACILITY SHOWCASE -->
+        <div>
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-3">
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center space-x-2">
+                        <i class="fa-solid fa-award text-pink-500"></i>
+                        <span>Wash Zambia Packaging &amp; Presentation Standards</span>
+                    </h3>
+                    <p class="text-xs text-slate-500">Official opaque packaging materials used at Plot 104, Rhodespark</p>
+                </div>
+                <a href="{{ url_for('opaque_packaging') }}" target="_blank" class="text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-full border border-blue-200 transition self-start sm:self-auto">
+                    100% Non-Transparent Guaranteed &rarr;
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Card 1: Wash & Fold Packaging -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition duration-300 group">
+                    <div class="h-44 overflow-hidden relative">
+                        <img src="{{ url_for('static', filename='images/real_storefront.jpg') }}" alt="Wash Zambia Storefront & Delivery Fleet" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-blue-900/90 text-white backdrop-blur-xs">
+                            Wash &amp; Fold
+                        </span>
+                    </div>
+                    <div class="p-4">
+                        <span class="font-extrabold text-slate-900 block text-xs">Solid Opaque Laundry Bags</span>
+                        <p class="text-slate-500 text-[11px] mt-1 leading-snug">Discreet, non-transparent sealed packaging keeping folded clothes fresh &amp; hygienic.</p>
+                    </div>
+                </div>
+
+                <!-- Card 2: Executive Dry Cleaning & Suit Covers -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition duration-300 group">
+                    <div class="h-44 overflow-hidden relative">
+                        <img src="{{ url_for('static', filename='images/real_pink_suit_bag.webp') }}" alt="Wash Zambia Real Pink Suit Delivery Bag" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-pink-700/90 text-white backdrop-blur-xs">
+                            Dry Cleaning
+                        </span>
+                    </div>
+                    <div class="p-4">
+                        <span class="font-extrabold text-slate-900 block text-xs">Executive Suit Delivery Bags</span>
+                        <p class="text-slate-500 text-[11px] mt-1 leading-snug">Full-length protective garment covers with hangers for crease-free deliveries.</p>
+                    </div>
+                </div>
+
+                <!-- Card 3: Lusaka Outlets & Reception -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition duration-300 group">
+                    <div class="h-44 overflow-hidden relative">
+                        <img src="{{ url_for('static', filename='images/real_counter_lounge.webp') }}" alt="Wash Zambia Counter & Reception Lounge" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-blue-900/90 text-white backdrop-blur-xs">
+                            Reception Lounge
+                        </span>
+                    </div>
+                    <div class="p-4">
+                        <span class="font-extrabold text-slate-900 block text-xs">Client Reception Centers</span>
+                        <p class="text-slate-500 text-[11px] mt-1 leading-snug">Physical drop-off and pickup service across Rhodespark Central, Lilayi, and Lusaka.</p>
+                    </div>
+                </div>
+
+                <!-- Card 4: Commercial Laundry Plant -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition duration-300 group">
+                    <div class="h-44 overflow-hidden relative">
+                        <img src="{{ url_for('static', filename='images/hero_why_choose_live.jpg') }}" alt="Wash Zambia Commercial Plant" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-pink-700/90 text-white backdrop-blur-xs">
+                            Commercial Plant
+                        </span>
+                    </div>
+                    <div class="p-4">
+                        <span class="font-extrabold text-slate-900 block text-xs">Commercial Equipment</span>
+                        <p class="text-slate-500 text-[11px] mt-1 leading-snug">Industrial washers, steam presses, and sorting racks at Plot 104, Rhodespark.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- OPERATIONAL CHARTS (THEME-ADAPTIVE PALETTE) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Chart 1: Order Lifecycle Breakdown -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-chart-pie text-pink-600"></i>
+                            <span>Order Processing Status Distribution</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Garment volume across all 6 workflow stages</p>
+                    </div>
+                    <span class="text-xs text-slate-600 font-mono font-bold bg-slate-100 px-2.5 py-1 rounded-lg">
+                        {{ stats.total_orders }} Orders
+                    </span>
+                </div>
+                {% if stats.total_orders > 0 %}
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="h-64 rounded-2xl bg-slate-50 border border-dashed border-slate-200 flex flex-col items-center justify-center text-center p-6 space-y-2.5">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                        <div class="text-xs font-bold text-slate-700">No laundry orders recorded yet</div>
+                        <p class="text-[11px] text-slate-400 max-w-xs">Workflow status breakdown will populate automatically as new orders come in.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Chart 2: Payment Methods Breakdown (MoMo, Airtel, Cash) -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-mobile-screen-button text-blue-600"></i>
+                            <span>Revenue by Payment Channel (ZMW)</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Collections across MTN MoMo, Airtel, Zamtel, &amp; Cash</p>
+                    </div>
+                    <span class="text-xs text-pink-600 font-mono font-extrabold bg-pink-50 px-2.5 py-1 rounded-lg border border-pink-200">
+                        {{ stats.total_revenue|currency }}
+                    </span>
+                </div>
+                {% if stats.payment_methods %}
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="paymentChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="h-64 rounded-2xl bg-slate-50 border border-dashed border-slate-200 flex flex-col items-center justify-center text-center p-6 space-y-2.5">
+                        <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-coins"></i>
+                        </div>
+                        <div class="text-xs font-bold text-slate-700">No payments recorded yet</div>
+                        <p class="text-[11px] text-slate-400 max-w-xs">MTN MoMo, Airtel Money, Zamtel, and Cash revenue totals will appear here once paid.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- RECENT ORDERS TABLE -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-50/70">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center">
+                        <i class="fa-solid fa-basket-shopping"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-black text-slate-900">Recent Laundry Orders Intake</h3>
+                        <p class="text-xs text-slate-500">Live garment batches processed at Rhodespark</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <a href="{{ url_for('orders_list') }}" class="text-xs font-bold text-blue-700 hover:text-pink-600 bg-white hover:bg-blue-50 px-3.5 py-2 rounded-xl border border-slate-200 transition shadow-xs">
+                        View All Orders &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-4">Order #</th>
+                            <th class="py-3 px-4">Customer</th>
+                            <th class="py-3 px-3">Service Type</th>
+                            <th class="py-3 px-3">Status</th>
+                            <th class="py-3 px-3">Payment</th>
+                            <th class="py-3 px-4 text-right">Total (ZMW)</th>
+                            <th class="py-3 px-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for ord in stats.recent_orders %}
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="py-3.5 px-4 font-mono font-bold text-slate-900">
+                                    <a href="{{ url_for('order_view', order_id=ord.id) }}" class="text-blue-700 hover:text-pink-600 transition flex items-center space-x-1">
+                                        <span>{{ ord.order_number }}</span>
+                                    </a>
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <div class="font-bold text-slate-800">{{ ord.customer_name }}</div>
+                                    <div class="text-[11px] text-slate-400 font-mono">{{ ord.customer_phone }}</div>
+                                </td>
+                                <td class="py-3.5 px-3">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium {% if 'Express' in ord.service_type %}bg-pink-100 text-pink-900 border border-pink-300{% else %}bg-slate-100 text-slate-700{% endif %}">
+                                        {{ ord.service_type }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-3">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ ord.status|status_badge }}">
+                                        {{ ord.status }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-3">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ ord.payment_status|payment_badge }}">
+                                        {{ ord.payment_status }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-4 text-right font-mono font-extrabold text-slate-900">
+                                    {{ ord.total_amount|currency }}
+                                </td>
+                                <td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+                                    <a href="{{ url_for('order_view', order_id=ord.id) }}" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-bold transition inline-flex items-center space-x-1">
+                                        <span>View</span>
+                                    </a>
+                                    <a href="{{ url_for('order_invoice', order_id=ord.id) }}" target="_blank" title="{% if ord.paid_amount > 0 %}View & Print Official Receipt{% else %}View Unpaid Invoice{% endif %}" class="px-2.5 py-1.5 bg-gradient-to-r from-blue-600 to-pink-600 hover:from-blue-700 hover:to-pink-700 text-white rounded-lg text-[11px] font-bold transition inline-flex items-center space-x-1 shadow-xs">
+                                        <i class="fa-solid fa-print"></i>
+                                        <span>{% if ord.paid_amount > 0 %}Receipt{% else %}Invoice{% endif %}</span>
+                                    </a>
+                                    <a href="{{ url_for('order_tags', order_id=ord.id) }}" target="_blank" title="Print Garment Tags" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-[11px] transition inline-flex items-center">
+                                        <i class="fa-solid fa-tags"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="py-12 px-4 text-center">
+                                    <div class="flex flex-col items-center space-y-2.5">
+                                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-xl">
+                                            <i class="fa-solid fa-basket-shopping"></i>
+                                        </div>
+                                        <div class="text-xs font-bold text-slate-700">No laundry orders placed yet</div>
+                                        <p class="text-[11px] text-slate-400 max-w-sm">Once customers register and submit pickups or staff record walk-in orders, they will appear here in real time.</p>
+                                        <a href="{{ url_for('order_create') }}" class="mt-1 wz-accent-gradient px-4 py-2 rounded-xl text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+                                            <i class="fa-solid fa-plus mr-1"></i> Record First Order
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- ============================================================== -->
+        <!-- CUSTOMER PORTAL VIEW (BLUE & PINK THEME)                       -->
+        <!-- ============================================================== -->
+        <div class="space-y-6">
+            
+            <!-- Customer Welcome Header Banner -->
+            <div class="bg-gradient-to-r from-blue-950 via-slate-900 to-pink-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden">
+                <div class="relative z-10">
+                    <span class="text-xs uppercase tracking-wider text-pink-300 font-extrabold bg-white/10 px-3 py-1 rounded-full border border-white/10 inline-block">
+                        Customer Portal &bull; {{ current_user.customer_code or 'Client' }}
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-black mt-2 text-white">Welcome, {{ current_user.full_name }}!</h1>
+                    <p class="text-xs text-slate-300 mt-1 max-w-xl">
+                        Track your garments in real-time, instantly view and print official receipts, and request doorstep pickup across Lusaka.
+                    </p>
+                </div>
+                <div class="relative z-10 flex flex-wrap items-center gap-2.5">
+                    <!-- Customer Theme Switcher -->
+                    <button onclick="toggleTheme()" class="px-3.5 py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold rounded-xl transition flex items-center space-x-2" title="Switch Theme (Default / Black)">
+                        <span id="dashThemeIcon">🌙</span>
+                        <span id="dashThemeText">Theme</span>
+                    </button>
+                    <a href="{{ url_for('request_service') }}" class="px-5 py-3 bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white text-xs font-black rounded-xl shadow-lg transition flex items-center space-x-2">
+                        <i class="fa-solid fa-truck-pickup"></i>
+                        <span>Book Laundry Pickup</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Customer Summary Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Active Laundry Orders</span>
+                        <div class="text-2xl font-black text-slate-900 font-mono mt-1">{{ active_orders|length }}</div>
+                        <span class="text-[11px] text-blue-600 font-bold">Currently in processing</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-shirt"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Total Spent (ZMW)</span>
+                        <div class="text-2xl font-black text-slate-900 font-mono mt-1">{{ total_spent|currency }}</div>
+                        <span class="text-[11px] text-slate-500 font-medium">Across all completed orders</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Outstanding Balance</span>
+                        <div class="text-2xl font-black {% if outstanding > 0 %}text-pink-600{% else %}text-blue-700{% endif %} font-mono mt-1">
+                            {{ outstanding|currency }}
+                        </div>
+                        <span class="text-[11px] text-slate-500 font-medium">Payable via MTN / Airtel MoMo</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Packaging & Quality Assurance Note -->
+            <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center gap-4">
+                <div class="flex -space-x-3 flex-shrink-0">
+                    <img src="{{ url_for('static', filename='images/real_pink_suit_bag.webp') }}" alt="Wash Zambia Real Pink Suit Bag" class="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-sm">
+                    <img src="{{ url_for('static', filename='images/real_counter_lounge.webp') }}" alt="Wash Zambia Customer Lounge" class="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-sm">
+                </div>
+                <div class="text-xs">
+                    <span class="font-extrabold text-slate-900 block text-sm">Discreet, Solid Opaque Packaging Protection</span>
+                    <span class="text-slate-500 leading-relaxed">
+                        All your garments are returned sealed in our solid non-transparent white bags and executive navy suit covers printed with Wash Zambia &amp; fresh bubbles for privacy and freshness.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Customer Active & Past Orders -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="p-6 border-b border-slate-200 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900">My Laundry Orders ({{ orders|length }})</h3>
+                        <p class="text-xs text-slate-500">Live progress tracking and instant printable official receipts</p>
+                    </div>
+                </div>
+
+                {% if orders %}
+                    <div class="divide-y divide-slate-100">
+                        {% for ord in orders %}
+                            <div class="p-6 hover:bg-slate-50/80 transition flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                <div>
+                                    <div class="flex items-center space-x-2.5">
+                                        <span class="font-mono font-black text-sm text-slate-900">{{ ord.order_number }}</span>
+                                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border {{ ord.status|status_badge }}">
+                                            {{ ord.status }}
+                                        </span>
+                                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border {{ ord.payment_status|payment_badge }}">
+                                            {{ ord.payment_status }}
+                                        </span>
+                                    </div>
+                                    <div class="text-xs text-slate-500 mt-1">
+                                        <span><i class="fa-regular fa-calendar mr-1 text-blue-500"></i> {{ ord.order_date[:16] }}</span> &bull; 
+                                        <span>{{ ord.service_type }}</span> &bull;
+                                        <span>{{ ord.delivery_type }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                                    <div class="sm:text-right">
+                                        <div class="font-mono font-black text-base text-slate-900">{{ ord.total_amount|currency }}</div>
+                                        {% if ord.balance_due > 0 %}
+                                            <div class="text-xs text-pink-600 font-bold">Balance: {{ ord.balance_due|currency }}</div>
+                                        {% else %}
+                                            <div class="text-xs text-blue-700 font-bold"><i class="fa-solid fa-check mr-0.5 text-pink-500"></i> Paid in Full</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <!-- PAY ONLINE BUTTON IF UNPAID -->
+                                        {% if ord.balance_due > 0 %}
+                                            <a href="{{ url_for('order_pay', order_id=ord.id) }}" class="px-3.5 py-2 bg-gradient-to-r from-blue-700 to-pink-600 hover:from-blue-800 hover:to-pink-700 text-white text-xs font-black rounded-xl transition flex items-center space-x-1.5 shadow-md shadow-pink-950/20">
+                                                <i class="fa-solid fa-mobile-screen-button text-white"></i>
+                                                <span>Pay Online</span>
+                                            </a>
+                                        {% endif %}
+
+                                        <!-- DOWNLOAD RECEIPT BUTTON (Only after payment is recorded) -->
+                                        {% if ord.paid_amount > 0 %}
+                                        <a href="{{ url_for('order_download_receipt', order_id=ord.id) }}" title="Download Digital Receipt File" class="px-3 py-2 bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-xs font-bold rounded-xl transition flex items-center space-x-1">
+                                            <i class="fa-solid fa-file-arrow-down text-pink-600"></i>
+                                            <span>Download Receipt</span>
+                                        </a>
+                                        {% endif %}
+
+                                        <a href="{{ url_for('track', order_number=ord.order_number) }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-xs">
+                                            <i class="fa-solid fa-magnifying-glass text-slate-500"></i>
+                                            <span>Track</span>
+                                        </a>
+
+                                        <!-- VIEW & PRINT RECEIPT BUTTON -->
+                                        <a href="{{ url_for('order_invoice', order_id=ord.id) }}" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1 shadow-xs">
+                                            <i class="fa-solid fa-print"></i>
+                                            <span>Invoice</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="p-12 text-center text-slate-400 space-y-3">
+                        <i class="fa-solid fa-basket-shopping text-4xl text-slate-300"></i>
+                        <p class="text-sm font-medium">You do not have any laundry orders yet.</p>
+                        <a href="{{ url_for('request_service') }}" class="inline-block px-5 py-2.5 bg-gradient-to-r from-blue-600 to-pink-600 hover:from-blue-700 hover:to-pink-700 text-white rounded-xl text-xs font-extrabold shadow-sm">
+                            Book First Pickup
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if user_role in ['admin', 'staff'] %}
+<script>
+    const cssVars = getComputedStyle(document.documentElement);
+    const wzPrimary = (cssVars.getPropertyValue('--wz-primary') || '#2563eb').trim();
+    const wzPrimaryDark = (cssVars.getPropertyValue('--wz-primary-dark') || '#1d4ed8').trim();
+    const wzAccent = (cssVars.getPropertyValue('--wz-accent') || '#db2777').trim();
+
+    const statusCanvas = document.getElementById('statusChart');
+    if (statusCanvas) {
+        const statusData = {{ stats.status_distribution | tojson }};
+        new Chart(statusCanvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(statusData),
+                datasets: [{
+                    data: Object.values(statusData),
+                    backgroundColor: [
+                        wzAccent,
+                        wzPrimary,
+                        '#38bdf8',
+                        '#ec4899',
+                        '#60a5fa',
+                        wzPrimaryDark,
+                        '#f43f5e'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } }
+                    }
+                }
+            }
+        });
+    }
+
+    const paymentCanvas = document.getElementById('paymentChart');
+    if (paymentCanvas) {
+        const paymentRows = {{ stats.payment_methods | tojson }};
+        new Chart(paymentCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: paymentRows.map(r => r.payment_method),
+                datasets: [{
+                    label: 'Revenue (ZMW)',
+                    data: paymentRows.map(r => r.total),
+                    backgroundColor: paymentRows.map((_, i) => i % 2 === 0 ? wzPrimary : wzAccent),
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(val) { return 'K' + val; }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Management Reports &amp; Analytics - Wash Zambia{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Header & CSV Export Hub -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Management Reports &amp; Analytics</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Business intelligence, financial summaries, debtors aging, and CSV data exports</p>
+        </div>
+
+        <!-- Export Buttons Group -->
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ url_for('export_csv', report_type='orders') }}" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+                <i class="fa-solid fa-file-csv text-blue-600"></i>
+                <span>Export Orders</span>
+            </a>
+            <a href="{{ url_for('export_csv', report_type='payments') }}" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+                <i class="fa-solid fa-file-csv text-pink-600"></i>
+                <span>Export Payments</span>
+            </a>
+            <a href="{{ url_for('export_csv', report_type='debtors') }}" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+                <i class="fa-solid fa-file-csv text-rose-600"></i>
+                <span>Export Debtors</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Executive Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Total Revenue -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Cleared Revenue</span>
+            <div class="text-2xl font-black text-slate-900 font-mono mt-1">{{ stats.total_revenue|currency }}</div>
+            <span class="text-[11px] text-blue-600 font-medium"><i class="fa-solid fa-circle-check mr-1"></i> Paid in cash &amp; MoMo</span>
+        </div>
+
+        <!-- Total Outstanding Debts -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Unpaid Balances / Debts</span>
+            <div class="text-2xl font-black text-rose-600 font-mono mt-1">{{ stats.outstanding_balance|currency }}</div>
+            <span class="text-[11px] text-slate-500 font-medium">{{ debtors|length }} accounts receivable</span>
+        </div>
+
+        <!-- Orders Processed -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Orders Processed</span>
+            <div class="text-2xl font-black text-slate-900 font-mono mt-1">{{ stats.total_orders }}</div>
+            <span class="text-[11px] text-blue-600 font-medium">All historical intakes</span>
+        </div>
+
+        <!-- Total Customers Registered -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Customer Base</span>
+            <div class="text-2xl font-black text-slate-900 font-mono mt-1">{{ stats.total_customers }}</div>
+            <span class="text-[11px] text-pink-600 font-medium">Registered Lusaka clients</span>
+        </div>
+    </div>
+
+    <!-- Section: Debtors & Outstanding Payments Ledger -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+                    <i class="fa-solid fa-hand-holding-dollar text-rose-600"></i>
+                    <span>Debtors &amp; Outstanding Customer Receivables</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Orders that have been processed with an unpaid balance due</p>
+            </div>
+            <span class="text-xs font-mono font-bold bg-rose-50 text-rose-700 px-3 py-1 rounded-xl border border-rose-200">
+                Total Debt: {{ stats.outstanding_balance|currency }}
+            </span>
+        </div>
+
+        {% if debtors %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-4">Order #</th>
+                            <th class="py-3 px-4">Customer Name</th>
+                            <th class="py-3 px-4">Phone Number</th>
+                            <th class="py-3 px-4">Status</th>
+                            <th class="py-3 px-4 text-right">Order Total</th>
+                            <th class="py-3 px-4 text-right">Amount Paid</th>
+                            <th class="py-3 px-4 text-right">Outstanding (ZMW)</th>
+                            <th class="py-3 px-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for d in debtors %}
+                            <tr class="hover:bg-rose-50/30 transition">
+                                <td class="py-3.5 px-4 font-mono font-bold text-slate-800">
+                                    <a href="{{ url_for('order_view', order_id=d.id) }}" class="hover:text-blue-700">
+                                        {{ d.order_number }}
+                                    </a>
+                                </td>
+                                <td class="py-3.5 px-4 font-bold text-slate-900">
+                                    {{ d.customer_name }}
+                                </td>
+                                <td class="py-3.5 px-4 font-mono text-slate-600">
+                                    <a href="tel:{{ d.customer_phone }}" class="text-pink-600 hover:underline">
+                                        {{ d.customer_phone }}
+                                    </a>
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ d.status|status_badge }}">
+                                        {{ d.status }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-4 text-right font-mono text-slate-700">
+                                    {{ d.total_amount|currency }}
+                                </td>
+                                <td class="py-3.5 px-4 text-right font-mono text-blue-700 font-semibold">
+                                    {{ d.paid_amount|currency }}
+                                </td>
+                                <td class="py-3.5 px-4 text-right font-mono font-black text-rose-600 text-sm">
+                                    {{ d.balance_due|currency }}
+                                </td>
+                                <td class="py-3.5 px-4 text-right">
+                                    <a href="{{ url_for('order_view', order_id=d.id) }}" class="px-2.5 py-1 bg-gradient-to-r from-blue-700 to-pink-600 hover:from-blue-800 hover:to-pink-700 text-white rounded-lg text-[11px] font-semibold transition">
+                                        Settle
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-10 text-xs text-slate-400">
+                <i class="fa-solid fa-circle-check text-blue-600 text-3xl mb-2 block"></i>
+                Outstanding balances are fully settled! Zero debtors recorded.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Grid: Top Revenue Generating Services & Payment Method Channels -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Top Services -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2 border-b border-slate-100 pb-3">
+                <i class="fa-solid fa-ranking-star text-pink-600"></i>
+                <span>Top Performing Laundry Services</span>
+            </h2>
+
+            <div class="space-y-3">
+                {% for svc in stats.popular_services %}
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+                        <div>
+                            <div class="font-bold text-slate-900">{{ svc.name }}</div>
+                            <span class="text-[10px] text-slate-500">{{ svc.category }} &bull; {{ svc.order_count }} orders</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-mono font-black text-slate-900">{{ svc.total_earned|currency }}</div>
+                            <span class="text-[10px] text-slate-500 font-mono">{{ svc.total_qty }} units</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Payment Channels Distribution -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2 border-b border-slate-100 pb-3">
+                <i class="fa-solid fa-wallet text-blue-700"></i>
+                <span>Payment Channels &amp; Settlements</span>
+            </h2>
+
+            <div class="space-y-3">
+                {% for pm in stats.payment_methods %}
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+                        <div class="flex items-center space-x-2.5">
+                            {% if 'MTN' in pm.payment_method %}
+                                <div class="w-8 h-8 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center font-bold text-xs">MTN</div>
+                            {% elif 'Airtel' in pm.payment_method %}
+                                <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-xs">AIR</div>
+                            {% elif 'Cash' in pm.payment_method %}
+                                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">K</div>
+                            {% else %}
+                                <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-credit-card"></i></div>
+                            {% endif %}
+                            <div>
+                                <div class="font-bold text-slate-900">{{ pm.payment_method }}</div>
+                                <span class="text-[10px] text-slate-400 font-mono">{{ pm.cnt }} transactions</span>
+                            </div>
+                        </div>
+                        <div class="text-right font-mono font-black text-slate-900 text-sm">
+                            {{ pm.total|currency }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

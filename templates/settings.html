@@ -1,0 +1,707 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - Wash Zambia{% endblock %}
+{% block header_title %}System Settings &amp; Personalisation{% endblock %}
+
+{% block content %}
+{% set current_ui_theme = settings.ui_theme or 'default' %}
+{% set current_ui_accent = settings.ui_accent or 'blue-pink' %}
+{% set active_provider = settings.email_provider or 'brevo' %}
+
+<div class="max-w-5xl mx-auto space-y-7 pb-8">
+
+    <!-- Executive Gradient Hero Banner -->
+    <div class="settings-hero-banner relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-10 -bottom-14 w-48 h-48 rounded-full bg-pink-300/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-[11px] font-extrabold tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-pink-300 animate-pulse"></span>
+                    <span>Rhodespark Control Center &bull; Admin Preferences</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight flex items-center space-x-2.5">
+                    <i class="fa-solid fa-sliders text-pink-200 text-xl"></i>
+                    <span>System Configuration &amp; Color Preference</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-blue-100 max-w-2xl">
+                    Customise your dashboard color palette, update administrator credentials, manage MoMo numbers, and configure live email delivery.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 text-[11px] font-bold flex items-center space-x-1.5">
+                    <i class="fa-solid fa-palette text-pink-200"></i>
+                    <span id="heroAccentLabel">{{ current_ui_accent|replace('-', ' & ')|title }}</span>
+                </span>
+                <span class="px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 text-[11px] font-bold flex items-center space-x-1.5">
+                    <i class="fa-solid fa-envelope-circle-check text-blue-200"></i>
+                    <span>{{ 'Brevo API' if active_provider == 'brevo' else 'SMTP Mail' }}</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Quick Jump Navigation Pills -->
+        <div class="relative mt-5 pt-4 border-t border-white/15 flex flex-wrap gap-2 text-[11px] font-bold">
+            <a href="#color-preference" class="px-3 py-1.5 rounded-xl bg-white text-blue-800 hover:bg-pink-50 transition shadow-sm flex items-center space-x-1.5">
+                <i class="fa-solid fa-swatchbook text-pink-600"></i>
+                <span>Color Preference</span>
+            </a>
+            <a href="#admin-security" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Admin Credentials</span>
+            </a>
+            <a href="#business-profile" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-building"></i>
+                <span>Business &amp; MoMo</span>
+            </a>
+            <a href="#email-delivery" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Email Delivery</span>
+            </a>
+            <a href="#team-accounts" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-users-gear"></i>
+                <span>Staff &amp; Users</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- 1. CHANGE COLOR PREFERENCE CARD                                -->
+    <!-- ============================================================== -->
+    <div id="color-preference" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 sm:px-8 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-2xl wz-accent-gradient text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-palette"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-black text-slate-900">Dashboard Color Preference &amp; Display Mode</h2>
+                    <p class="text-[11px] text-slate-500">Pick your favourite dashboard color theme and accent palette &mdash; preview updates instantly</p>
+                </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 self-start sm:self-auto">
+                Live Preview Enabled
+            </span>
+        </div>
+
+        <form id="colorPreferenceForm" action="{{ url_for('system_settings') }}" method="POST" class="p-6 sm:p-8 space-y-6">
+            <input type="hidden" name="form_action" value="update_color_preference">
+
+            <!-- Display Mode Selector -->
+            <div class="space-y-2.5">
+                <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider">1. Display Surface Mode</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition {% if current_ui_theme == 'default' %}border-blue-600 bg-blue-50/50{% else %}border-slate-200 bg-slate-50{% endif %}" data-theme-card="default">
+                        <div class="flex items-center space-x-3">
+                            <input type="radio" name="ui_theme" value="default" {% if current_ui_theme == 'default' %}checked{% endif %} onchange="previewColorPreference()" class="text-blue-600 focus:ring-blue-600">
+                            <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-xs">
+                                <i class="fa-solid fa-sun text-blue-600"></i>
+                            </div>
+                            <div class="text-xs">
+                                <div class="font-bold text-slate-900">Light Executive</div>
+                                <div class="text-slate-500 text-[11px]">Bright clean surface for daytime work</div>
+                            </div>
+                        </div>
+                        <span class="w-5 h-5 rounded-full bg-white border-2 border-slate-300 shadow-xs"></span>
+                    </label>
+
+                    <label class="flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition {% if current_ui_theme == 'black' %}border-blue-600 bg-blue-50/50{% else %}border-slate-200 bg-slate-50{% endif %}" data-theme-card="black">
+                        <div class="flex items-center space-x-3">
+                            <input type="radio" name="ui_theme" value="black" {% if current_ui_theme == 'black' %}checked{% endif %} onchange="previewColorPreference()" class="text-blue-600 focus:ring-blue-600">
+                            <div class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shadow-xs">
+                                <i class="fa-solid fa-moon text-pink-400"></i>
+                            </div>
+                            <div class="text-xs">
+                                <div class="font-bold text-slate-900">Midnight Black</div>
+                                <div class="text-slate-500 text-[11px]">Low-glare dark mode for evening shifts</div>
+                            </div>
+                        </div>
+                        <span class="w-5 h-5 rounded-full bg-slate-900 border-2 border-slate-600 shadow-xs"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Accent Color Palette Selector -->
+            <div class="space-y-2.5">
+                <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider">2. Brand &amp; Accent Color Palette</label>
+                {% set palette_options = [
+                    ('blue-pink', 'Blue & Pink (Default)', 'Signature Wash Zambia colors', '#2563eb', '#db2777'),
+                    ('ocean-sky', 'Deep Ocean & Sky', 'Cool navy & crisp aqua blue', '#1e40af', '#0284c7'),
+                    ('indigo-violet', 'Royal Indigo & Violet', 'Modern executive purple-blue', '#4338ca', '#7c3aed'),
+                    ('crimson-rose', 'Ruby Crimson & Rose', 'Bold warm berry & magenta', '#be185d', '#e11d48'),
+                    ('slate-cobalt', 'Executive Slate & Cobalt', 'Minimalist charcoal & blue', '#334155', '#1d4ed8')
+                ] %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {% for val, title, desc, c1, c2 in palette_options %}
+                    <label class="flex items-center justify-between p-3.5 rounded-2xl border-2 cursor-pointer transition {% if current_ui_accent == val %}border-blue-600 bg-blue-50/50{% else %}border-slate-200 bg-slate-50 hover:border-slate-300{% endif %}" data-accent-card="{{ val }}">
+                        <div class="flex items-center space-x-3 min-w-0">
+                            <input type="radio" name="ui_accent" value="{{ val }}" data-label="{{ title }}" {% if current_ui_accent == val %}checked{% endif %} onchange="previewColorPreference()" class="text-blue-600 focus:ring-blue-600">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-900 truncate">{{ title }}</div>
+                                <div class="text-[11px] text-slate-500 truncate">{{ desc }}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center -space-x-1.5 flex-shrink-0 ml-2">
+                            <span class="w-5 h-5 rounded-full border-2 border-white shadow-sm" style="background-color: {{ c1 }};"></span>
+                            <span class="w-5 h-5 rounded-full border-2 border-white shadow-sm" style="background-color: {{ c2 }};"></span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Live Component Preview Strip -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-xs">
+                    <div class="font-bold text-slate-800">Live Style Preview</div>
+                    <div class="text-[11px] text-slate-500">Buttons, sidebar highlights, and headers update using this palette</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="wz-accent-gradient px-3 py-1.5 rounded-xl text-white text-[11px] font-bold shadow-sm">
+                        <i class="fa-solid fa-gauge-high mr-1"></i> Active Sidebar Pill
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl text-white text-[11px] font-bold shadow-sm" style="background-color: var(--wz-primary);">
+                        Primary Action
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl text-white text-[11px] font-bold shadow-sm" style="background-color: var(--wz-accent);">
+                        Accent Button
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <button type="button" onclick="resetColorPreference()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-rotate-left text-slate-500"></i>
+                    <span>Reset to Default</span>
+                </button>
+                <button type="submit" class="wz-accent-gradient px-6 py-2.5 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center space-x-2 hover:opacity-95">
+                    <i class="fa-solid fa-check-double"></i>
+                    <span>Save Color Preference</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- 2. PERSONAL ADMINISTRATOR CREDENTIALS CARD                     -->
+    <!-- ============================================================== -->
+    <div id="admin-security" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 sm:px-8 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-2xl bg-blue-700 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-user-shield text-pink-200"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-black text-slate-900">Administrator Personal Credentials &amp; Security</h2>
+                    <p class="text-[11px] text-slate-500">Set your own private administrator username and password. 1-Click demo access is permanently disabled.</p>
+                </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-[10px] font-bold bg-pink-50 text-pink-700 border border-pink-200 self-start sm:self-auto">
+                Protected Admin Account
+            </span>
+        </div>
+
+        <form action="{{ url_for('system_settings') }}" method="POST" class="p-6 sm:p-8 space-y-5">
+            <input type="hidden" name="form_action" value="update_admin_credentials">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Admin Username *</label>
+                    <input type="text" name="username" data-wz-validate="username" data-wz-label="Admin Username" value="{{ admin_profile.username if admin_profile else current_user.username }}" required
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Administrator Full Name *</label>
+                    <input type="text" name="full_name" data-wz-validate="name" data-wz-label="Administrator Full Name" value="{{ admin_profile.full_name if admin_profile else current_user.full_name }}" required
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Admin Email</label>
+                    <input type="email" name="email" data-wz-validate="email" data-wz-label="Admin Email" value="{{ admin_profile.email if admin_profile else '' }}"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Admin Phone</label>
+                    <input type="tel" name="phone" data-wz-validate="phone" data-wz-label="Admin Phone" value="{{ admin_profile.phone if admin_profile else '' }}"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Current Password <span class="text-pink-600">*</span></label>
+                    <div class="relative">
+                        <input type="password" name="current_password" required placeholder="Verify current password"
+                               class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        <button type="button" onclick="togglePasswordVisibility(this)" aria-label="Show password" title="Show password"
+                                class="absolute right-2.5 top-2 p-1 text-slate-400 hover:text-blue-600 transition">
+                            <i class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">New Password <span class="text-slate-400 font-normal">(Leave blank to keep)</span></label>
+                    <div class="relative">
+                        <input type="password" name="new_password" placeholder="Min. 6 characters"
+                               class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        <button type="button" onclick="togglePasswordVisibility(this)" aria-label="Show password" title="Show password"
+                                class="absolute right-2.5 top-2 p-1 text-slate-400 hover:text-blue-600 transition">
+                            <i class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Confirm New Password</label>
+                    <div class="relative">
+                        <input type="password" name="confirm_password" placeholder="Repeat new password"
+                               class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        <button type="button" onclick="togglePasswordVisibility(this)" aria-label="Show password" title="Show password"
+                                class="absolute right-2.5 top-2 p-1 text-slate-400 hover:text-blue-600 transition">
+                            <i class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-key text-pink-300"></i>
+                    <span>Update My Admin Credentials</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- 3. MAIN BUSINESS, MOMO & LIVE EMAIL SETTINGS FORM              -->
+    <!-- ============================================================== -->
+    <form action="{{ url_for('system_settings') }}" method="POST" class="space-y-6">
+        <input type="hidden" name="form_action" value="update_settings">
+
+        <!-- Business Identity -->
+        <div id="business-profile" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 sm:px-8 py-5 border-b border-slate-100 flex items-center space-x-3 bg-slate-50/70">
+                <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-black text-slate-900">Wash Zambia Business Profile</h2>
+                    <p class="text-[11px] text-slate-500">Shown across customer receipts, tracking pages, and branch info</p>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Business Name</label>
+                    <input type="text" name="business_name" value="{{ settings.business_name or 'Wash Zambia' }}" required
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Slogan / Tagline</label>
+                    <input type="text" name="tagline" value="{{ settings.tagline or '' }}"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Contact Phone Numbers (Zambia)</label>
+                    <input type="text" name="phone" data-wz-validate="phone-list" data-wz-label="Business phone" value="{{ settings.phone or '' }}"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 font-mono focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Official Support Email</label>
+                    <input type="email" name="email" data-wz-validate="email" data-wz-label="Business email" value="{{ settings.email or '' }}"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Physical Facility Address</label>
+                    <input type="text" name="address" value="{{ settings.address or '' }}"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Operating Working Hours</label>
+                    <input type="text" name="operating_hours" value="{{ settings.operating_hours or '' }}"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Money Merchant Numbers -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 sm:px-8 py-5 border-b border-slate-100 flex items-center space-x-3 bg-slate-50/70">
+                <div class="w-10 h-10 rounded-2xl bg-pink-50 text-pink-600 border border-pink-200 flex items-center justify-center">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-black text-slate-900">Zambian Mobile Money Integration Numbers</h2>
+                    <p class="text-[11px] text-slate-500">These merchant codes appear on all customer order receipts and payment pages</p>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center space-x-1.5">
+                        <span class="w-3 h-3 rounded-full bg-pink-500 inline-block"></span>
+                        <span>MTN MoMo Merchant / Line</span>
+                    </label>
+                    <input type="tel" name="momo_mtn" data-wz-validate="mtn-phone" data-wz-label="MTN MoMo Merchant Number" value="{{ settings.momo_mtn or '' }}" placeholder="096... or 076..."
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center space-x-1.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                        <span>Airtel Money Merchant / Line</span>
+                    </label>
+                    <input type="tel" name="momo_airtel" data-wz-validate="airtel-phone" data-wz-label="Airtel Money Merchant Number" value="{{ settings.momo_airtel or '' }}" placeholder="097... or 077..."
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center space-x-1.5">
+                        <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>
+                        <span>Zamtel Kwacha Merchant / Line</span>
+                    </label>
+                    <input type="tel" name="momo_zamtel" data-wz-validate="zamtel-phone" data-wz-label="Zamtel Kwacha Merchant Number" value="{{ settings.momo_zamtel or '' }}" placeholder="095... or 075..."
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Email Login Key Delivery (Brevo API or Gmail / SMTP) -->
+        <div id="email-delivery" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 sm:px-8 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center">
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-black text-slate-900">Live Email Login Key Delivery (Brevo API / SMTP)</h2>
+                        <p class="text-[11px] text-slate-500">Deliver password-recovery login keys straight to users' inboxes</p>
+                    </div>
+                </div>
+                {% if active_provider == 'brevo' and settings.brevo_api_key and settings.brevo_sender_email %}
+                    <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 self-start sm:self-auto">
+                        <i class="fa-solid fa-circle-check text-blue-600"></i>
+                        <span>Brevo API Ready ({{ settings.brevo_sender_email }})</span>
+                    </span>
+                {% elif active_provider == 'smtp' and settings.smtp_username and settings.smtp_password %}
+                    <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 self-start sm:self-auto">
+                        <i class="fa-solid fa-circle-check text-blue-600"></i>
+                        <span>SMTP Configured ({{ settings.smtp_username }})</span>
+                    </span>
+                {% else %}
+                    <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-pink-50 text-pink-700 border border-pink-200 self-start sm:self-auto">
+                        <i class="fa-solid fa-triangle-exclamation text-pink-600"></i>
+                        <span>Not Configured Yet (Paste Brevo API Key below)</span>
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-5">
+                <!-- Delivery Method Selector -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="flex items-start space-x-3 p-3.5 rounded-2xl border-2 cursor-pointer transition {% if active_provider == 'brevo' %}border-blue-600 bg-blue-50/50{% else %}border-slate-200 bg-slate-50{% endif %}" id="providerCardBrevo">
+                        <input type="radio" name="email_provider" value="brevo" {% if active_provider == 'brevo' %}checked{% endif %} onchange="toggleEmailProviderSection()" class="mt-0.5 text-blue-600 focus:ring-blue-600">
+                        <div class="text-xs">
+                            <div class="font-bold text-slate-900">Brevo API <span class="ml-1 px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 text-[10px] font-extrabold">Recommended</span></div>
+                            <div class="text-slate-500 mt-0.5">Free 300 emails/day using your own Gmail. No Google App Password needed.</div>
+                        </div>
+                    </label>
+                    <label class="flex items-start space-x-3 p-3.5 rounded-2xl border-2 cursor-pointer transition {% if active_provider == 'smtp' %}border-blue-600 bg-blue-50/50{% else %}border-slate-200 bg-slate-50{% endif %}" id="providerCardSmtp">
+                        <input type="radio" name="email_provider" value="smtp" {% if active_provider == 'smtp' %}checked{% endif %} onchange="toggleEmailProviderSection()" class="mt-0.5 text-blue-600 focus:ring-blue-600">
+                        <div class="text-xs">
+                            <div class="font-bold text-slate-900">Gmail / Custom SMTP</div>
+                            <div class="text-slate-500 mt-0.5">Send directly via Gmail App Password or your hosting webmail SMTP.</div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Brevo API Panel -->
+                <div id="brevoSettingsPanel" class="{% if active_provider != 'brevo' %}hidden{% endif %} space-y-4 pt-1">
+                    <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-slate-700 space-y-1">
+                        <div class="font-bold text-blue-900"><i class="fa-solid fa-bolt text-pink-600 mr-1"></i> Quick Brevo Setup (3 steps):</div>
+                        <ol class="list-decimal list-inside space-y-0.5 text-[11px] text-slate-600">
+                            <li>Sign up free at <span class="font-mono font-bold text-blue-700">brevo.com</span> with your Gmail address (this Gmail automatically becomes your verified Sender Email).</li>
+                            <li>In Brevo, click your profile name (top-right) &rarr; <strong>SMTP &amp; API</strong> &rarr; <strong>API Keys</strong> &rarr; <strong>Generate a new API key</strong>.</li>
+                            <li>Paste both below, click <strong>Save Business Settings</strong>, and test with <strong>Send Test Email</strong>!</li>
+                        </ol>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Brevo Verified Sender Email</label>
+                            <input type="email" name="brevo_sender_email" value="{{ settings.brevo_sender_email or '' }}" placeholder="e.g. yourname@gmail.com"
+                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Brevo API Key <span class="text-slate-400 font-normal">(starts with xkeysib-...)</span></label>
+                            <div class="relative">
+                                <input type="password" name="brevo_api_key" value="{{ settings.brevo_api_key or '' }}" placeholder="xkeysib-..."
+                                       class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                                <button type="button" onclick="togglePasswordVisibility(this)" aria-label="Show API key" title="Show API key"
+                                        class="absolute right-2.5 top-2 p-1 text-slate-400 hover:text-blue-600 transition">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom SMTP Panel -->
+                <div id="smtpSettingsPanel" class="{% if active_provider != 'smtp' %}hidden{% endif %} grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">SMTP Host</label>
+                        <input type="text" name="smtp_host" value="{{ settings.smtp_host or 'smtp.gmail.com' }}" placeholder="smtp.gmail.com"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">SMTP Port</label>
+                        <input type="text" name="smtp_port" value="{{ settings.smtp_port or '587' }}" placeholder="587"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Sender Email (Your Real Gmail Address)</label>
+                        <input type="email" name="smtp_username" value="{{ settings.smtp_username or '' }}" placeholder="e.g. yourname@gmail.com"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Google App Password <span class="text-slate-400 font-normal">(16 letters, no digits)</span></label>
+                        <div class="relative">
+                            <input type="password" name="smtp_password" value="{{ settings.smtp_password or '' }}" placeholder="16-letter Google App Password"
+                                   class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                            <button type="button" onclick="togglePasswordVisibility(this)" aria-label="Show password" title="Show password"
+                                    class="absolute right-2.5 top-2 p-1 text-slate-400 hover:text-blue-600 transition">
+                                <i class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Sender Display Name</label>
+                    <input type="text" name="smtp_from_name" value="{{ settings.smtp_from_name or 'Wash Zambia Laundry' }}" placeholder="Wash Zambia Laundry"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end">
+            <button type="submit" class="wz-accent-gradient px-6 py-3 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center space-x-2 hover:opacity-95">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Save Business Settings</span>
+            </button>
+        </div>
+
+    </form>
+
+    <!-- ============================================================== -->
+    <!-- 4. SEND TEST EMAIL CARD                                        -->
+    <!-- ============================================================== -->
+    <div class="bg-white rounded-3xl border border-blue-200 shadow-sm p-6 sm:p-8 space-y-4">
+        <div class="border-b border-slate-100 pb-3 flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 border border-pink-200 flex items-center justify-center">
+                <i class="fa-solid fa-paper-plane"></i>
+            </div>
+            <div>
+                <h2 class="text-sm font-black text-slate-900">Send Test Email</h2>
+                <p class="text-[11px] text-slate-500">Save your Brevo or SMTP settings above first, then send a live test email to verify delivery.</p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('system_settings') }}" method="POST" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+            <input type="hidden" name="form_action" value="send_test_email">
+            <div class="flex-grow">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Recipient Email Address</label>
+                <input type="email" name="test_to_email" required placeholder="e.g. yourname@gmail.com"
+                       class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+            </div>
+            <button type="submit" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center justify-center space-x-1.5">
+                <i class="fa-solid fa-paper-plane text-pink-300"></i>
+                <span>Send Test Email</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- 5. TEAM ACCOUNTS & SYSTEM USERS                                -->
+    <!-- ============================================================== -->
+    <div id="team-accounts" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 sm:px-8 py-5 border-b border-slate-100 flex items-center space-x-3 bg-slate-50/70">
+            <div class="w-10 h-10 rounded-2xl bg-pink-50 text-pink-600 border border-pink-200 flex items-center justify-center">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div>
+                <h2 class="text-sm font-black text-slate-900">Add New Administrator / Staff Account</h2>
+                <p class="text-[11px] text-slate-500">Create additional administrator or operations staff accounts for the Admin &amp; Staff Portal</p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('system_settings') }}" method="POST" class="p-6 sm:p-8 space-y-4">
+            <input type="hidden" name="form_action" value="create_staff_user">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                    <input type="text" name="new_full_name" required data-wz-validate="name" data-wz-label="Full Name" placeholder="e.g. Mutinta Mwansa"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Username *</label>
+                    <input type="text" name="new_username" required data-wz-validate="username" data-wz-label="Username" placeholder="e.g. admin2"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input type="password" name="new_password" required data-wz-validate="password" data-wz-label="Password" placeholder="Min. 6 characters"
+                               class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        <button type="button" onclick="togglePasswordVisibility(this)" aria-label="Show password" title="Show password"
+                                class="absolute right-2.5 top-2 p-1 text-slate-400 hover:text-blue-600 transition">
+                            <i class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+                    <input type="email" name="new_email" data-wz-validate="email" data-wz-label="Email address" placeholder="name@washzambia.com"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number</label>
+                    <input type="tel" name="new_phone" data-wz-validate="phone" data-wz-label="Mobile Number" placeholder="0977..."
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Access Role *</label>
+                    <select name="new_role"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        <option value="admin">Administrator (Full Access)</option>
+                        <option value="staff">Laundry Staff (Operations)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Create Account</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- System Users List -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/70">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-users-gear text-slate-600"></i>
+                <h3 class="text-sm font-black text-slate-900">System Users &amp; Roles</h3>
+            </div>
+            <span class="text-xs font-mono font-bold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
+                {{ users|length }} User Accounts
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                    <tr>
+                        <th class="py-3 px-4">Username</th>
+                        <th class="py-3 px-4">Full Name</th>
+                        <th class="py-3 px-4">Role</th>
+                        <th class="py-3 px-4">Email Address</th>
+                        <th class="py-3 px-4">Phone</th>
+                        <th class="py-3 px-4 text-right">Created Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for u in users %}
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="py-3 px-4 font-mono font-bold text-slate-800">
+                                {{ u.username }}
+                            </td>
+                            <td class="py-3 px-4 font-bold text-slate-900">
+                                {{ u.full_name }}
+                            </td>
+                            <td class="py-3 px-4">
+                                {% if u.role == 'admin' %}
+                                    <span class="bg-pink-100 text-pink-800 border border-pink-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Admin</span>
+                                {% elif u.role == 'staff' %}
+                                    <span class="bg-blue-100 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Staff</span>
+                                {% else %}
+                                    <span class="bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Customer</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-slate-600">{{ u.email or '-' }}</td>
+                            <td class="py-3 px-4 font-mono text-slate-600">{{ u.phone or '-' }}</td>
+                            <td class="py-3 px-4 text-right font-mono text-slate-400">{{ u.created_at[:10] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function toggleEmailProviderSection() {
+        const selected = document.querySelector('input[name="email_provider"]:checked');
+        const isBrevo = !selected || selected.value === 'brevo';
+        document.getElementById('brevoSettingsPanel').classList.toggle('hidden', !isBrevo);
+        document.getElementById('smtpSettingsPanel').classList.toggle('hidden', isBrevo);
+        document.getElementById('providerCardBrevo').className =
+            'flex items-start space-x-3 p-3.5 rounded-2xl border-2 cursor-pointer transition ' +
+            (isBrevo ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200 bg-slate-50');
+        document.getElementById('providerCardSmtp').className =
+            'flex items-start space-x-3 p-3.5 rounded-2xl border-2 cursor-pointer transition ' +
+            (!isBrevo ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200 bg-slate-50');
+    }
+
+    function previewColorPreference() {
+        const themeInput = document.querySelector('input[name="ui_theme"]:checked');
+        const accentInput = document.querySelector('input[name="ui_accent"]:checked');
+        const themeVal = themeInput ? themeInput.value : 'default';
+        const accentVal = accentInput ? accentInput.value : 'blue-pink';
+
+        if (typeof setTheme === 'function') setTheme(themeVal);
+        if (typeof setAccent === 'function') setAccent(accentVal);
+
+        const labelEl = document.getElementById('heroAccentLabel');
+        if (labelEl && accentInput && accentInput.dataset.label) {
+            labelEl.textContent = accentInput.dataset.label;
+        }
+
+        document.querySelectorAll('[data-theme-card]').forEach(function(card) {
+            const active = card.getAttribute('data-theme-card') === themeVal;
+            card.className = 'flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition ' +
+                (active ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200 bg-slate-50');
+        });
+
+        document.querySelectorAll('[data-accent-card]').forEach(function(card) {
+            const active = card.getAttribute('data-accent-card') === accentVal;
+            card.className = 'flex items-center justify-between p-3.5 rounded-2xl border-2 cursor-pointer transition ' +
+                (active ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200 bg-slate-50 hover:border-slate-300');
+        });
+    }
+
+    function resetColorPreference() {
+        const defTheme = document.querySelector('input[name="ui_theme"][value="default"]');
+        const defAccent = document.querySelector('input[name="ui_accent"][value="blue-pink"]');
+        if (defTheme) defTheme.checked = true;
+        if (defAccent) defAccent.checked = true;
+        previewColorPreference();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const colorForm = document.getElementById('colorPreferenceForm');
+        if (colorForm) {
+            colorForm.addEventListener('submit', function() {
+                previewColorPreference();
+            });
+        }
+    });
+</script>
+{% endblock %}

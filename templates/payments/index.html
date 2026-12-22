@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Payments &amp; Receipts - Wash Zambia{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header & Actions -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Payments &amp; Receipts Ledger</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Comprehensive audit trail of customer payments across MTN MoMo, Airtel Money, Cash and Cards</p>
+        </div>
+
+        <div class="flex items-center space-x-2">
+            {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('export_csv', report_type='payments') }}" class="px-3.5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-file-csv text-pink-600"></i>
+                    <span>Export CSV</span>
+                </a>
+            {% endif %}
+            <a href="{{ url_for('orders_list') }}" class="px-4 py-2.5 bg-gradient-to-r from-blue-700 to-pink-600 hover:from-blue-800 hover:to-pink-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <span>View Orders to Settle</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Financial KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <!-- Total Revenue -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Revenue Collected</span>
+                <div class="text-2xl font-black text-slate-900 font-mono mt-1">{{ stats.total_revenue|currency }}</div>
+                <span class="text-[11px] text-blue-600 font-medium">All cleared transactions</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-money-bill-wave"></i>
+            </div>
+        </div>
+
+        <!-- Today's Collection -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Collected Today</span>
+                <div class="text-2xl font-black text-pink-600 font-mono mt-1">{{ stats.today_revenue|currency }}</div>
+                <span class="text-[11px] text-slate-500 font-medium">Daily shift intake</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-calendar-day"></i>
+            </div>
+        </div>
+
+        <!-- Total Outstanding Debts -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Outstanding Balance</span>
+                <div class="text-2xl font-black text-rose-600 font-mono mt-1">{{ stats.outstanding_balance|currency }}</div>
+                <span class="text-[11px] text-slate-500 font-medium">Unpaid customer invoices</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Methods Breakdown Cards -->
+    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Collections by Payment Channel</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {% for pm in stats.payment_methods %}
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1">
+                    <div class="text-[11px] font-bold text-slate-600 flex items-center space-x-1.5">
+                        {% if 'MTN' in pm.payment_method %}
+                            <i class="fa-solid fa-mobile-screen-button text-pink-500"></i>
+                        {% elif 'Airtel' in pm.payment_method %}
+                            <i class="fa-solid fa-mobile-screen-button text-rose-500"></i>
+                        {% elif 'Zamtel' in pm.payment_method %}
+                            <i class="fa-solid fa-mobile-screen-button text-blue-500"></i>
+                        {% elif 'Cash' in pm.payment_method %}
+                            <i class="fa-solid fa-money-bill text-blue-600"></i>
+                        {% else %}
+                            <i class="fa-solid fa-credit-card text-blue-500"></i>
+                        {% endif %}
+                        <span class="truncate">{{ pm.payment_method }}</span>
+                    </div>
+                    <div class="text-base font-black font-mono text-slate-900">{{ pm.total|currency }}</div>
+                    <div class="text-[10px] text-slate-400 font-mono">{{ pm.cnt }} receipts</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Payments Ledger Table -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex justify-between items-center">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Recent Receipts (Last 100 Transactions)</h3>
+            <span class="text-xs font-mono text-slate-400">{{ payments|length }} records</span>
+        </div>
+
+        {% if payments %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-4">Receipt #</th>
+                            <th class="py-3 px-4">Order #</th>
+                            <th class="py-3 px-4">Customer</th>
+                            <th class="py-3 px-4">Payment Method</th>
+                            <th class="py-3 px-4">Transaction Ref</th>
+                            <th class="py-3 px-4">Date / Time</th>
+                            <th class="py-3 px-4 text-right">Amount (ZMW)</th>
+                            <th class="py-3 px-4 text-right">Cashier</th>
+                            <th class="py-3 px-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for p in payments %}
+                            <tr class="hover:bg-slate-50/70 transition">
+                                <td class="py-3.5 px-4 font-mono font-bold text-slate-800">
+                                    <span class="bg-slate-100 px-2 py-0.5 rounded border border-slate-200">{{ p.receipt_number }}</span>
+                                </td>
+                                <td class="py-3.5 px-4 font-mono font-bold">
+                                    <a href="{{ url_for('order_view', order_id=p.order_id) }}" class="text-slate-900 hover:text-blue-700 transition">
+                                        {{ p.order_number }}
+                                    </a>
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <div class="font-bold text-slate-900">{{ p.customer_name }}</div>
+                                    <div class="text-[10px] text-slate-400 font-mono">{{ p.customer_phone }}</div>
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <span class="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
+                                        {% if 'MTN' in p.payment_method %}
+                                            <i class="fa-solid fa-mobile-screen-button text-pink-500"></i>
+                                        {% elif 'Airtel' in p.payment_method %}
+                                            <i class="fa-solid fa-mobile-screen-button text-rose-500"></i>
+                                        {% elif 'Cash' in p.payment_method %}
+                                            <i class="fa-solid fa-money-bill text-blue-600"></i>
+                                        {% else %}
+                                            <i class="fa-solid fa-wallet text-slate-500"></i>
+                                        {% endif %}
+                                        <span>{{ p.payment_method }}</span>
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-4 font-mono text-slate-600">
+                                    {{ p.transaction_reference or '-' }}
+                                </td>
+                                <td class="py-3.5 px-4 text-slate-600">
+                                    <div>{{ p.payment_date[:10] }}</div>
+                                    <span class="text-[10px] text-slate-400 font-mono">{{ p.payment_date[11:16] }}</span>
+                                </td>
+                                <td class="py-3.5 px-4 text-right font-mono font-black text-sm text-blue-700">
+                                    {{ p.amount_zmw|currency }}
+                                </td>
+                                <td class="py-3.5 px-4 text-right text-slate-600">
+                                    {{ p.staff_name or 'System' }}
+                                </td>
+                                <td class="py-3.5 px-4 text-right">
+                                    <a href="{{ url_for('order_invoice', order_id=p.order_id) }}" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold transition" title="View Invoice">
+                                        Invoice
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-16 px-4">
+                <i class="fa-solid fa-receipt text-slate-300 text-4xl mb-3"></i>
+                <h3 class="text-sm font-bold text-slate-700">No payment receipts found</h3>
+                <p class="text-xs text-slate-400 mt-1">Payments recorded against laundry orders will appear in this ledger.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

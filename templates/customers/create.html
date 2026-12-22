@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Register Customer - Wash Zambia{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- Header & Back Navigation -->
+    <div class="flex items-center justify-between">
+        <div>
+            <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+                <a href="{{ url_for('customers_list') }}" class="hover:text-blue-700 transition">Customers</a>
+                <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                <span class="text-slate-800 font-semibold">New Customer</span>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Register New Customer</h1>
+        </div>
+        <a href="{{ url_for('customers_list') }}" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Directory</span>
+        </a>
+    </div>
+
+    <!-- Registration Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <form action="{{ url_for('customer_create') }}" method="POST" class="space-y-6">
+            
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+                    <i class="fa-solid fa-id-card text-blue-700"></i>
+                    <span>Personal & Contact Information</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Enter the customer's official identification details</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <!-- Full Name -->
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Full Name <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" name="full_name" required data-wz-validate="name" data-wz-label="Customer Name" value="{{ form_data.full_name if form_data else '' }}" placeholder="e.g., Mwamba Phiri"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                </div>
+
+                <!-- Phone Number -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Phone Number (Zambia) <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-xs text-slate-400 font-bold font-mono">+260</span>
+                        <input type="tel" name="phone" required data-wz-validate="phone" data-wz-label="Phone number" value="{{ form_data.phone if form_data else '' }}" placeholder="0977 123456"
+                                class="w-full pl-14 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                    </div>
+                    <span class="text-[10px] text-slate-400">Used for SMS/WhatsApp pickup alerts & tracking</span>
+                </div>
+
+                <!-- Email Address -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Email Address <span class="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+                    <input type="email" name="email" data-wz-validate="email" data-wz-label="Email address" value="{{ form_data.email if form_data else '' }}" placeholder="customer@example.com"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                    <span class="text-[10px] text-slate-400">Used for digital e-receipts and order invoices</span>
+                </div>
+            </div>
+
+            <div class="border-b border-slate-100 pb-4 pt-2">
+                <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+                    <i class="fa-solid fa-map-location-dot text-pink-600"></i>
+                    <span>Address & Delivery Details</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Physical location for laundry collections and drop-offs</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <!-- Physical Address -->
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Street Address / Area / Plot Number
+                    </label>
+                    <input type="text" name="address" id="addressInput" data-wz-validate="address" data-wz-label="Address" value="{{ form_data.address if form_data else '' }}" placeholder="e.g., Plot 88, Great East Road, Rhodes Park"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                    <!-- Quick Area Chips -->
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="text-[10px] text-slate-400 font-medium">Quick suggestions:</span>
+                        <button type="button" onclick="setArea('Kabulonga')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Kabulonga</button>
+                        <button type="button" onclick="setArea('Woodlands Extension')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Woodlands</button>
+                        <button type="button" onclick="setArea('Rhodes Park')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Rhodes Park</button>
+                        <button type="button" onclick="setArea('Roma Park')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Roma Park</button>
+                        <button type="button" onclick="setArea('Olympia')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Olympia</button>
+                        <button type="button" onclick="setArea('Lusaka CBD')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">CBD</button>
+                    </div>
+                </div>
+
+                <!-- City -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        City / Town
+                    </label>
+                    <input type="text" name="city" data-wz-validate="city" data-wz-label="City" value="{{ form_data.city if form_data else 'Lusaka' }}"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                </div>
+            </div>
+
+            <!-- Notes & Preferences -->
+            <div class="pt-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                    Customer Preferences & Laundry Notes
+                </label>
+                <textarea name="notes" rows="3" placeholder="e.g., Sensitive fabric, prefers mild softener, weekend delivery only, starch preferences..."
+                          class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition"></textarea>
+            </div>
+
+            <!-- Form Submit Buttons -->
+            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+                <a href="{{ url_for('customers_list') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-blue-700 to-pink-600 hover:from-blue-800 hover:to-pink-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center space-x-2">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Register Customer</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    function setArea(name) {
+        const input = document.getElementById('addressInput');
+        if (input.value) {
+            input.value = input.value + ', ' + name;
+        } else {
+            input.value = name;
+        }
+        input.focus();
+    }
+</script>
+{% endblock %}

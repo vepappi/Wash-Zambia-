@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Wash Zambia{% endblock %} - Computerised Laundry Management System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        washblue: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#172554',
+                        },
+                        washpink: {
+                            50: '#fdf2f8',
+                            100: '#fce7f3',
+                            200: '#fbcfe8',
+                            300: '#f472b6',
+                            400: '#f43f5e',
+                            500: '#ec4899',
+                            600: '#db2777',
+                            700: '#be185d',
+                            800: '#9d174d',
+                            900: '#831843',
+                            950: '#500724',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261129b') }}">
+    <style>
+        .sidebar-link {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .bubble-glow {
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.25);
+        }
+    </style>
+    <script>
+        // Immediate theme & accent preference initialization to prevent flash
+        (function() {
+            const serverTheme = {{ (settings.get('ui_theme') or '')|tojson }};
+            const serverAccent = {{ (settings.get('ui_accent') or 'blue-pink')|tojson }};
+            const savedTheme = localStorage.getItem('wash_theme') || serverTheme || 'default';
+            const savedAccent = localStorage.getItem('wash_accent') || serverAccent || 'blue-pink';
+            document.documentElement.setAttribute('data-accent', savedAccent);
+            if (savedTheme === 'black') {
+                document.documentElement.classList.add('dark');
+                document.documentElement.setAttribute('data-theme', 'black');
+                window.addEventListener('DOMContentLoaded', function() {
+                    if (document.body) document.body.classList.add('theme-black');
+                });
+            }
+        })();
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+{% if current_user and current_user.role in ['admin', 'staff'] %}
+    <!-- ============================================================== -->
+    <!-- ADMIN / STAFF LEFT SIDEBAR NAVIGATION (BLUE & PINK THEME)     -->
+    <!-- ============================================================== -->
+    <!-- Mobile Sidebar Overlay Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-slate-900 text-slate-300 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out border-r border-slate-800 shadow-2xl">
+        
+        <div class="flex flex-col flex-grow overflow-y-auto">
+            <!-- Sidebar Brand Header -->
+            <div class="p-5 border-b border-slate-800/80 bg-slate-950/60 flex items-center justify-between">
+                <a href="{{ url_for('dashboard') }}" class="flex items-center space-x-3 group">
+                    <img src="{{ url_for('static', filename='images/official_logo.png') }}" alt="Wash Zambia Logo" class="w-10 h-10 rounded-xl bg-white p-1 shadow-lg shadow-pink-900/30 group-hover:scale-105 transition object-contain">
+                    <div>
+                        <span class="font-black text-lg tracking-tight text-white group-hover:text-blue-300 transition flex items-center space-x-1">
+                            <span>WASH</span>
+                            <span class="text-pink-500">ZAMBIA</span>
+                            <i class="fa-solid fa-soap text-xs text-pink-400 ml-0.5 animate-pulse"></i>
+                        </span>
+                        <span class="block text-[10px] tracking-wider uppercase text-blue-300 font-bold -mt-0.5">
+                            Rhodespark Facility &bull; Lusaka
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Close button for mobile -->
+                <button id="closeSidebarBtn" class="lg:hidden text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Logged In User Pill -->
+            <div class="px-4 py-3 mx-3 my-3 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-pink-600 text-white font-extrabold flex items-center justify-center text-sm shadow-md">
+                    {{ current_user.full_name[:2].upper() }}
+                </div>
+                <div class="flex-grow min-w-0">
+                    <div class="text-xs font-bold text-white truncate">{{ current_user.full_name }}</div>
+                    <div class="flex items-center space-x-1.5 mt-0.5">
+                        <span class="inline-block w-2 h-2 rounded-full bg-pink-400 animate-pulse"></span>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-pink-400">
+                            {{ current_user.role }} Portal
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Groups -->
+            <div class="px-3 py-2 space-y-6">
+                
+                <!-- OPERATIONS SECTION -->
+                <div>
+                    <div class="px-3 mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                        <span>Laundry Operations</span>
+                        <i class="fa-solid fa-arrows-spin text-pink-400"></i>
+                    </div>
+                    <nav class="space-y-1">
+                        <!-- Dashboard Link -->
+                        <a href="{{ url_for('dashboard') }}" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold {% if request.endpoint == 'dashboard' %}bg-gradient-to-r from-blue-600 to-pink-600 text-white shadow-md shadow-blue-950/40{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-gauge-high w-4 text-center {% if request.endpoint == 'dashboard' %}text-white{% else %}text-blue-400{% endif %}"></i>
+                                <span>Operations Dashboard</span>
+                            </div>
+                        </a>
+
+                        <!-- Orders Link -->
+                        <a href="{{ url_for('orders_list') }}" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold {% if 'orders' in request.endpoint and request.endpoint != 'order_create' %}bg-gradient-to-r from-blue-600 to-pink-600 text-white shadow-md shadow-blue-950/40{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-basket-shopping w-4 text-center {% if 'orders' in request.endpoint and request.endpoint != 'order_create' %}text-white{% else %}text-pink-400{% endif %}"></i>
+                                <span>Orders Management</span>
+                            </div>
+                            {% if pending_orders_count and pending_orders_count > 0 %}
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-500 text-white shadow-sm animate-pulse">
+                                    {{ pending_orders_count }} Pending
+                                </span>
+                            {% endif %}
+                        </a>
+
+                        <!-- Create New Order CTA -->
+                        <a href="{{ url_for('order_create') }}" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white shadow-md shadow-pink-900/30 transition transform hover:-translate-y-0.5">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-plus-circle w-4 text-center text-white"></i>
+                                <span>+ Record New Order</span>
+                            </div>
+                            <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded">F2</span>
+                        </a>
+
+                        <!-- Customers Link -->
+                        <a href="{{ url_for('customers_list') }}" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold {% if 'customers' in request.endpoint %}bg-gradient-to-r from-blue-600 to-pink-600 text-white shadow-md shadow-blue-950/40{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-users w-4 text-center {% if 'customers' in request.endpoint %}text-white{% else %}text-blue-400{% endif %}"></i>
+                                <span>Customer Directory</span>
+                            </div>
+                        </a>
+
+                        <!-- Payments Link -->
+                        <a href="{{ url_for('payments_list') }}" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold {% if 'payments' in request.endpoint %}bg-gradient-to-r from-blue-600 to-pink-600 text-white shadow-md shadow-blue-950/40{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-money-bill-wave w-4 text-center {% if 'payments' in request.endpoint %}text-white{% else %}text-pink-400{% endif %}"></i>
+                                <span>Payments &amp; MoMo Ledger</span>
+                            </div>
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- ADMIN & DECISION SUPPORT SECTION -->
+                {% if current_user.role == 'admin' %}
+                <div>
+                    <div class="px-3 mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                        <span>Admin &amp; Strategy</span>
+                        <i class="fa-solid fa-shield-halved text-blue-400"></i>
+                    </div>
+                    <nav class="space-y-1">
+                        <!-- Services Link -->
+                        <a href="{{ url_for('services_manage') }}" class="sidebar-link flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold {% if request.endpoint == 'services_manage' %}bg-gradient-to-r from-blue-600 to-pink-600 text-white shadow-md{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-tags w-4 text-center text-pink-400"></i>
+                                <span>Services &amp; Pricing (ZMW)</span>
+                            </div>
+                        </a>
+
+                        <!-- Reports Link -->
+                        <a href="{{ url_for('reports') }}" class="sidebar-link flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold {% if request.endpoint == 'reports' %}bg-gradient-to-r from-blue-600 to-pink-600 text-white shadow-md{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-chart-pie w-4 text-center text-blue-400"></i>
+                                <span>Decision Reports &amp; CSV</span>
+                            </div>
+                        </a>
+
+                        <!-- Settings Link -->
+                        <a href="{{ url_for('system_settings') }}" class="sidebar-link flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold {% if request.endpoint == 'system_settings' %}bg-gradient-to-r from-blue-600 to-pink-600 text-white shadow-md{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-sliders w-4 text-center text-pink-400"></i>
+                                <span>System Configuration</span>
+                            </div>
+                        </a>
+                    </nav>
+                </div>
+                {% endif %}
+
+                <!-- PUBLIC & QUICK TOOLS SECTION -->
+                <div>
+                    <div class="px-3 mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                        <span>Customer Facing</span>
+                        <i class="fa-solid fa-store text-slate-500"></i>
+                    </div>
+                    <nav class="space-y-1">
+                        <a href="{{ url_for('index') }}" target="_blank" class="sidebar-link flex items-center space-x-3 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white">
+                            <i class="fa-solid fa-arrow-up-right-from-square w-4 text-center text-blue-400"></i>
+                            <span>Public Website</span>
+                        </a>
+                        <a href="{{ url_for('track') }}" target="_blank" class="sidebar-link flex items-center space-x-3 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white">
+                            <i class="fa-solid fa-magnifying-glass w-4 text-center text-pink-400"></i>
+                            <span>Public Order Tracker</span>
+                        </a>
+                    </nav>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Sidebar Footer / Facility Info & Logout -->
+        <div class="p-4 border-t border-slate-800 bg-slate-950/80 space-y-3">
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-400 flex items-start space-x-2.5">
+                <i class="fa-solid fa-location-dot text-pink-500 text-sm mt-0.5 flex-shrink-0"></i>
+                <div>
+                    <div class="font-bold text-slate-200">Rhodespark Branch</div>
+                    <div class="text-[10px] text-slate-400">Plot 104, Rhodespark, Lusaka</div>
+                </div>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="w-full flex items-center justify-center space-x-2 py-2 rounded-xl text-xs font-bold text-pink-400 hover:text-white hover:bg-pink-950/60 border border-pink-900/40 transition">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span>Sign Out of System</span>
+            </a>
+        </div>
+    </aside>
+{% endif %}
+
+<!-- ============================================================== -->
+<!-- MAIN APP SHELL CONTAINER                                       -->
+<!-- ============================================================== -->
+<div id="adminShell" class="flex-grow flex flex-col min-w-0 min-h-screen {% if current_user and current_user.role in ['admin', 'staff'] %}lg:pl-72 bg-slate-100/70{% else %}bg-slate-50{% endif %}">
+    
+    {% if current_user and current_user.role in ['admin', 'staff'] %}
+        <!-- ADMIN TOP HEADER BAR -->
+        <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-sm backdrop-blur-md bg-white/95">
+            <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                
+                <!-- Left: Mobile Toggle & Context Breadcrumb -->
+                <div class="flex items-center space-x-4">
+                    <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-bars-staggered text-lg"></i>
+                    </button>
+                    
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                <i class="fa-solid fa-shield-halved mr-1 text-pink-500"></i> Rhodespark Operations
+                            </span>
+                            <span class="text-xs text-slate-400 hidden sm:inline">&bull;</span>
+                            <span class="text-xs font-semibold text-slate-600 hidden md:inline">
+                                <i class="fa-solid fa-clock text-slate-400 mr-1"></i> 07:00 - 18:30
+                            </span>
+                        </div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight leading-tight">
+                            {% block header_title %}Wash Zambia Control Center{% endblock %}
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- Right: Quick Tools & Profile Dropdown -->
+                <div class="flex items-center space-x-3">
+                    
+                    <!-- Quick Tracker Input -->
+                    <form action="{{ url_for('track') }}" method="GET" class="hidden md:flex items-center">
+                        <div class="relative">
+                            <input type="text" name="order_number" placeholder="Quick lookup (WZ-...)" 
+                                   class="w-48 pl-8 pr-3 py-1.5 bg-slate-100 hover:bg-slate-50 focus:bg-white border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-600 transition">
+                            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-[11px]"></i>
+                        </div>
+                    </form>
+
+                    <a href="{{ url_for('order_create') }}" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-plus text-pink-300"></i>
+                        <span>New Order</span>
+                    </a>
+
+                    <!-- Theme Switcher for Admin/Staff -->
+                    <button onclick="toggleTheme()" class="theme-toggle-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:text-pink-600 transition flex items-center space-x-1.5" title="Switch Theme (Default / Black)">
+                        <span id="adminThemeToggleIcon" class="text-pink-500">🌙</span>
+                        <span id="adminThemeToggleText" class="hidden sm:inline">Theme</span>
+                    </button>
+
+                    <!-- User Profile Menu -->
+                    <div class="relative group">
+                        <button class="flex items-center space-x-2 p-1 rounded-xl hover:bg-slate-100 transition">
+                            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-700 to-pink-600 text-white font-bold flex items-center justify-center text-xs shadow-sm">
+                                {{ current_user.full_name[:2].upper() }}
+                            </div>
+                            <div class="hidden xl:block text-left">
+                                <div class="text-xs font-bold text-slate-800 leading-tight">{{ current_user.full_name }}</div>
+                                <div class="text-[10px] text-pink-600 font-semibold capitalize">{{ current_user.role }}</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        </button>
+                        <div class="absolute right-0 mt-1 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 hidden group-hover:block hover:block z-50">
+                            <div class="px-4 py-2 border-b border-slate-100">
+                                <p class="text-xs font-bold text-slate-900">{{ current_user.full_name }}</p>
+                                <p class="text-[11px] text-slate-500 font-mono">{{ current_user.email or current_user.username }}</p>
+                                <span class="inline-block mt-1 text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-pink-50 text-pink-700 border border-pink-200">
+                                    {{ current_user.role }}
+                                </span>
+                            </div>
+                            <a href="{{ url_for('dashboard') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-blue-700">
+                                <i class="fa-solid fa-gauge-high mr-2 text-blue-600"></i> Operations Dashboard
+                            </a>
+                            {% if current_user.role == 'admin' %}
+                                <a href="{{ url_for('system_settings') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-pink-50 hover:text-pink-700">
+                                    <i class="fa-solid fa-gear mr-2 text-pink-600"></i> System Settings
+                                </a>
+                            {% endif %}
+                            <a href="{{ url_for('logout') }}" class="block px-4 py-2 text-xs text-pink-600 hover:bg-pink-50 border-t border-slate-100 font-semibold">
+                                <i class="fa-solid fa-arrow-right-from-bracket mr-2"></i> Sign Out
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </header>
+
+        <!-- Admin Flash Messages -->
+        <div class="px-4 sm:px-6 lg:px-8 mt-4 w-full">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="space-y-2">
+                        {% for category, message in messages %}
+                            {% set cat_colors = {
+                                'success': 'bg-blue-50 border-blue-300 text-blue-900',
+                                'danger': 'bg-pink-50 border-pink-300 text-pink-900',
+                                'warning': 'bg-pink-50 border-pink-300 text-pink-900',
+                                'info': 'bg-blue-50 border-blue-300 text-blue-900'
+                            } %}
+                            <div class="flex items-center justify-between p-3.5 rounded-2xl border text-xs font-medium {{ cat_colors.get(category, 'bg-slate-50 border-slate-300 text-slate-800') }} shadow-sm">
+                                <div class="flex items-center space-x-2.5">
+                                    <i class="fa-solid fa-circle-check text-sm text-pink-600"></i>
+                                    <span>{{ message }}</span>
+                                </div>
+                                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 p-1">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+    {% else %}
+        {% if request.endpoint not in ('login', 'admin_login', 'forgot_password', 'verify_login_key') %}
+        <!-- PUBLIC & CUSTOMER NAVBAR (BLUE & PINK) -->
+        <!-- Main Navigation Bar -->
+        <nav class="bg-white/90 border-b border-blue-100/90 sticky top-0 z-40 shadow-md shadow-blue-950/5 backdrop-blur-xl">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-[72px] items-center">
+                    <!-- Brand Logo -->
+                    <div class="flex items-center">
+                        <a href="{{ url_for('index') }}" class="flex items-center space-x-3 group">
+                            <div class="p-0.5 rounded-2xl bg-gradient-to-br from-blue-600 to-pink-600 shadow-md group-hover:scale-105 transition">
+                                <img src="{{ url_for('static', filename='images/official_logo.png') }}" alt="Wash Zambia" class="w-11 h-11 rounded-[14px] bg-white p-1 object-contain">
+                            </div>
+                            <div>
+                                <span class="font-black text-xl tracking-tight text-slate-900 group-hover:text-blue-700 transition">
+                                    WASH <span class="text-pink-600">ZAMBIA</span>
+                                </span>
+                                <span class="hidden sm:block text-[10px] tracking-wider uppercase text-blue-700 font-extrabold -mt-0.5">
+                                    Rhodespark, Lusaka &bull; Laundry &amp; Dry Cleaning
+                                </span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Navigation Links -->
+                    <div class="hidden md:flex items-center space-x-1.5 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/80 text-xs font-bold">
+                        <a href="{{ url_for('index') }}" class="px-3.5 py-2 rounded-xl transition {% if request.endpoint == 'index' %}bg-gradient-to-r from-blue-700 to-pink-600 text-white shadow-sm{% else %}text-slate-600 hover:text-blue-700 hover:bg-white{% endif %}">Home</a>
+                        <a href="{{ url_for('public_services_pricing') }}" class="px-3.5 py-2 rounded-xl transition {% if request.endpoint == 'public_services_pricing' %}bg-gradient-to-r from-blue-700 to-pink-600 text-white shadow-sm{% else %}text-slate-600 hover:text-blue-700 hover:bg-white{% endif %}">Services &amp; Pricing</a>
+                        <a href="{{ url_for('opaque_packaging') }}" class="px-3.5 py-2 rounded-xl transition {% if request.endpoint == 'opaque_packaging' %}bg-gradient-to-r from-blue-700 to-pink-600 text-white shadow-sm{% else %}text-slate-600 hover:text-pink-600 hover:bg-white{% endif %}">Opaque Packaging</a>
+                        <a href="{{ url_for('track') }}" class="px-3.5 py-2 rounded-xl transition flex items-center space-x-1.5 {% if request.endpoint == 'track' %}bg-gradient-to-r from-blue-700 to-pink-600 text-white shadow-sm{% else %}text-slate-600 hover:text-pink-600 hover:bg-white{% endif %}">
+                            <i class="fa-solid fa-magnifying-glass text-[11px] {% if request.endpoint == 'track' %}text-pink-200{% else %}text-pink-500{% endif %}"></i>
+                            <span>Track Order</span>
+                        </a>
+                    </div>
+
+                    <!-- User / Auth Buttons -->
+                    <div class="flex items-center space-x-2.5">
+                        <!-- Theme Toggle Button -->
+                        <button onclick="toggleTheme()" class="theme-toggle-btn px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:text-blue-700 hover:border-blue-300 transition flex items-center space-x-1.5 shadow-xs bg-slate-50" title="Switch Theme (Default / Black)">
+                            <span id="themeToggleIcon" class="text-pink-600 text-xs">🌙</span>
+                            <span id="themeToggleText" class="hidden sm:inline">Black Theme</span>
+                        </button>
+
+                        {% if current_user %}
+                            <a href="{{ url_for('dashboard') }}" class="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold rounded-xl transition flex items-center space-x-2 border border-blue-200">
+                                <i class="fa-solid fa-gauge-high text-pink-600"></i>
+                                <span>{{ current_user.full_name }}</span>
+                            </a>
+                            <a href="{{ url_for('logout') }}" class="p-2 text-slate-400 hover:text-pink-600 transition" title="Log Out">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('login') }}" class="hidden sm:inline-flex px-3.5 py-2 text-slate-700 hover:text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition">Sign In</a>
+                            <a href="{{ url_for('register') }}" class="hidden sm:inline-flex px-3.5 py-2 bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-xs font-bold rounded-xl transition items-center space-x-1.5 shadow-xs">
+                                <i class="fa-solid fa-user-plus text-pink-600 text-xs"></i>
+                                <span>Create Account</span>
+                            </a>
+                            <a href="{{ url_for('request_service') }}" class="px-4 py-2.5 bg-gradient-to-r from-blue-700 to-pink-600 hover:from-blue-800 hover:to-pink-700 text-white text-xs font-extrabold rounded-xl shadow-md shadow-pink-950/15 transition transform hover:-translate-y-0.5 flex items-center space-x-1.5">
+                                <i class="fa-solid fa-truck-pickup"></i>
+                                <span>Book Pickup</span>
+                            </a>
+                        {% endif %}
+
+                        <!-- Mobile Hamburger -->
+                        <button id="mobileMenuBtn" class="md:hidden p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-bars text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Drawer -->
+            <div id="mobileMenu" class="md:hidden hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-2 text-sm font-semibold">
+                <a href="{{ url_for('index') }}" class="block py-2 text-slate-700 hover:text-blue-600">Home</a>
+                <a href="{{ url_for('public_services_pricing') }}" class="block py-2 text-slate-700 hover:text-blue-600">Services &amp; Pricing</a>
+                <a href="{{ url_for('opaque_packaging') }}" class="block py-2 text-slate-700 hover:text-pink-600">Opaque Packaging</a>
+                <a href="{{ url_for('track') }}" class="block py-2 text-slate-700 hover:text-pink-600">Track Order</a>
+                <a href="{{ url_for('register') }}" class="block py-2 text-pink-600 font-bold"><i class="fa-solid fa-user-plus mr-1"></i> Create Customer Account</a>
+                <a href="{{ url_for('login') }}" class="block py-2 text-slate-700 hover:text-blue-600"><i class="fa-solid fa-arrow-right-to-bracket mr-1"></i> Sign In</a>
+                <a href="{{ url_for('request_service') }}" class="block py-2 text-blue-700 font-bold">Book Laundry Pickup</a>
+                <button onclick="toggleTheme()" class="w-full text-left py-2 text-xs font-bold text-slate-700 flex items-center space-x-2 border-t border-slate-100 pt-3">
+                    <span id="mobileThemeToggleIcon">🌙</span>
+                    <span id="mobileThemeToggleText">Switch to Black Theme</span>
+                </button>
+            </div>
+        </nav>
+        {% endif %}
+
+        {% block page_background %}{% endblock %}
+
+        <!-- Public Flash Messages -->
+        <div class="relative z-10 {% if request.endpoint in ('login', 'admin_login', 'forgot_password', 'verify_login_key', 'verify_registration_otp') %}max-w-md{% else %}max-w-7xl{% endif %} mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="space-y-2">
+                        {% for category, message in messages %}
+                            {% set cat_colors = {
+                                'success': 'bg-blue-50 border-blue-300 text-blue-900',
+                                'danger': 'bg-pink-50 border-pink-300 text-pink-900',
+                                'warning': 'bg-pink-50 border-pink-300 text-pink-900',
+                                'info': 'bg-blue-50 border-blue-300 text-blue-900'
+                            } %}
+                            <div class="flex items-center justify-between p-3.5 rounded-2xl border text-xs font-medium {{ cat_colors.get(category, 'bg-slate-50 border-slate-300 text-slate-800') }} shadow-sm">
+                                <div class="flex items-center space-x-2.5">
+                                    <i class="fa-solid fa-circle-check text-sm text-pink-600"></i>
+                                    <span>{{ message }}</span>
+                                </div>
+                                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 p-1">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+    {% endif %}
+
+    <!-- ============================================================== -->
+    <!-- MAIN CONTENT VIEW CANVAS (SINGLE CONTENT BLOCK)                -->
+    <!-- ============================================================== -->
+    <main class="relative z-10 flex-grow w-full {% if current_user and current_user.role in ['admin', 'staff'] %}px-4 sm:px-6 lg:px-8 py-6{% else %}max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6{% endif %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- FOOTER                                                         -->
+    <!-- ============================================================== -->
+    {% if current_user and current_user.role in ['admin', 'staff'] %}
+        <!-- Admin Shell Mini Footer -->
+        <footer class="bg-white border-t border-slate-200 text-slate-400 text-xs py-4 px-6 mt-auto">
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-2">
+                <p>&copy; 2026 Wash Zambia &bull; Plot 104, Rhodespark, Lusaka &bull; Computerised Laundry System</p>
+                <p class="text-[11px] text-pink-600 font-semibold">Fast, clean and accurate fabric care.</p>
+            </div>
+        </footer>
+    {% elif request.endpoint not in ('login', 'admin_login', 'forgot_password', 'verify_login_key') %}
+        <!-- Public Full Footer (Blue & Pink) -->
+        <footer class="relative z-10 bg-slate-900 text-slate-400 text-sm mt-auto border-t border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                    <!-- Col 1: About Wash Zambia -->
+                    <div class="space-y-3">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-pink-500 flex items-center justify-center text-white shadow-md">
+                                <i class="fa-solid fa-shirt text-sm"></i>
+                            </div>
+                            <span class="font-black text-white text-base">WASH <span class="text-pink-500">ZAMBIA</span></span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Computerised laundry and dry cleaning operations platform designed to provide accurate record-keeping, real-time tracking, and automated billing in Zambia.
+                        </p>
+                        <div class="text-xs text-pink-400 flex items-center space-x-1 font-semibold">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Reliable Fabric Care Guarantee</span>
+                        </div>
+                    </div>
+
+                    <!-- Col 2: Quick Links -->
+                    <div>
+                        <h4 class="text-white text-xs font-bold uppercase tracking-wider mb-3">System Navigation</h4>
+                        <ul class="space-y-2 text-xs">
+                            <li><a href="{{ url_for('track') }}" class="hover:text-pink-400 transition"><i class="fa-solid fa-chevron-right text-[10px] mr-1 text-pink-500"></i> Track Laundry Order</a></li>
+                            <li><a href="{{ url_for('request_service') }}" class="hover:text-pink-400 transition"><i class="fa-solid fa-chevron-right text-[10px] mr-1 text-pink-500"></i> Book Home Pickup</a></li>
+                            <li><a href="{{ url_for('admin_login') }}" class="hover:text-blue-400 transition"><i class="fa-solid fa-chevron-right text-[10px] mr-1 text-blue-400"></i> Staff / Admin Portal</a></li>
+                            <li><a href="{{ url_for('register') }}" class="hover:text-pink-400 transition"><i class="fa-solid fa-chevron-right text-[10px] mr-1 text-pink-500"></i> Register Customer Account</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Col 3: Services in Lusaka -->
+                    <div>
+                        <h4 class="text-white text-xs font-bold uppercase tracking-wider mb-3">Laundry Services</h4>
+                        <ul class="space-y-2 text-xs">
+                            <li><span class="text-slate-300">Wash, Dry &amp; Fold</span> <span class="text-pink-400 text-[11px] font-semibold">(Bulk per kg)</span></li>
+                            <li><span class="text-slate-300">Executive Shirts &amp; Trousers</span> <span class="text-blue-400 text-[11px] font-semibold">(Steam Press)</span></li>
+                            <li><span class="text-slate-300">Chitenge &amp; Traditional Attire</span> <span class="text-pink-400 text-[11px] font-semibold">(Color Care)</span></li>
+                            <li><span class="text-slate-300">Suits &amp; Evening Gowns</span> <span class="text-blue-400 text-[11px] font-semibold">(Dry Cleaning)</span></li>
+                            <li><span class="text-slate-300">Duvets, Blankets &amp; Curtains</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Col 4: Branch & Mobile Money (no duplicate contact links) -->
+                    <div>
+                        <h4 class="text-white text-xs font-bold uppercase tracking-wider mb-3">Rhodespark Branch &amp; Payments</h4>
+                        <p class="text-xs text-slate-300 mb-3">
+                            <i class="fa-solid fa-map-pin text-pink-400 mr-1.5"></i> Plot 104, Rhodespark, Lusaka
+                        </p>
+                        <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700 space-y-1">
+                            <div class="text-[11px] text-pink-400 font-bold mb-1">
+                                <i class="fa-solid fa-wallet mr-1"></i> Mobile Money Numbers:
+                            </div>
+                            <div class="text-[11px] text-slate-300">Airtel: <span class="font-mono text-white font-bold">{{ settings.momo_airtel }}</span></div>
+                            <div class="text-[11px] text-slate-300">MTN: <span class="font-mono text-white font-bold">{{ settings.momo_mtn }}</span></div>
+                            <div class="text-[11px] text-slate-300">Zamtel: <span class="font-mono text-white font-bold">{{ settings.momo_zamtel }}</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500">
+                    <p>&copy; 2026 Wash Zambia. All Rights Reserved. Computerised Laundry Management System.</p>
+                    <p class="mt-2 sm:mt-0 text-pink-400 font-medium">Clean, crisp and reliable fabric care.</p>
+                </div>
+            </div>
+        </footer>
+    {% else %}
+        {% block page_footer %}{% endblock %}
+    {% endif %}
+
+</div>
+
+    <script src="{{ url_for('static', filename='js/main.js', v='20261125b') }}"></script>
+    <script>
+        // Sidebar drawer toggles for Admin/Staff
+        const openSidebarBtn = document.getElementById('openSidebarBtn');
+        const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+        const adminSidebar = document.getElementById('adminSidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+        function toggleSidebar() {
+            if (adminSidebar) {
+                adminSidebar.classList.toggle('-translate-x-full');
+            }
+            if (sidebarBackdrop) {
+                sidebarBackdrop.classList.toggle('hidden');
+            }
+        }
+
+        if (openSidebarBtn) openSidebarBtn.addEventListener('click', toggleSidebar);
+        if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', toggleSidebar);
+        if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', toggleSidebar);
+
+        // Public mobile menu toggle
+        const menuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        if (menuBtn && mobileMenu) {
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+        // Theme Switcher Logic (Default Blue & Pink vs. Black Theme)
+        function updateThemeUI(theme) {
+            const isBlack = (theme === 'black');
+            const btns = [
+                { icon: document.getElementById('themeToggleIcon'), text: document.getElementById('themeToggleText'), labelBlack: 'Black Theme', labelDefault: 'Default Theme' },
+                { icon: document.getElementById('adminThemeToggleIcon'), text: document.getElementById('adminThemeToggleText'), labelBlack: 'Black', labelDefault: 'Default' },
+                { icon: document.getElementById('mobileThemeToggleIcon'), text: document.getElementById('mobileThemeToggleText'), labelBlack: 'Switch to Black Theme', labelDefault: 'Switch to Default Theme' },
+                { icon: document.getElementById('dashThemeIcon'), text: document.getElementById('dashThemeText'), labelBlack: 'Black Theme', labelDefault: 'Default Theme' }
+            ];
+            btns.forEach(b => {
+                if (b.icon) b.icon.textContent = isBlack ? '☀️' : '🌙';
+                if (b.text) b.text.textContent = isBlack ? b.labelDefault : b.labelBlack;
+            });
+        }
+
+        function setTheme(theme) {
+            if (theme === 'black') {
+                document.documentElement.classList.add('dark');
+                document.documentElement.setAttribute('data-theme', 'black');
+                if (document.body) document.body.classList.add('theme-black');
+                localStorage.setItem('wash_theme', 'black');
+                updateThemeUI('black');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.removeAttribute('data-theme');
+                if (document.body) document.body.classList.remove('theme-black');
+                localStorage.setItem('wash_theme', 'default');
+                updateThemeUI('default');
+            }
+        }
+
+        function setAccent(accent) {
+            const val = accent || 'blue-pink';
+            document.documentElement.setAttribute('data-accent', val);
+            localStorage.setItem('wash_accent', val);
+        }
+
+        function toggleTheme() {
+            const current = localStorage.getItem('wash_theme') === 'black' ? 'black' : 'default';
+            setTheme(current === 'black' ? 'default' : 'black');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const serverTheme = {{ (settings.get('ui_theme') or '')|tojson }};
+            const serverAccent = {{ (settings.get('ui_accent') or 'blue-pink')|tojson }};
+            const saved = localStorage.getItem('wash_theme') || serverTheme || 'default';
+            const savedAccent = localStorage.getItem('wash_accent') || serverAccent || 'blue-pink';
+            setTheme(saved);
+            setAccent(savedAccent);
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

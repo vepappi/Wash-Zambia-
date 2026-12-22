@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+
+{% block title %}Create Laundry Order - Wash Zambia{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+                <a href="{{ url_for('orders_list') }}" class="hover:text-blue-700 transition">Orders</a>
+                <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                <span class="text-slate-800 font-semibold">New Order Intake</span>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Record Laundry Order</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Register customer laundry intake, calculate service charges, and issue order ticket</p>
+        </div>
+        <a href="{{ url_for('orders_list') }}" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Orders</span>
+        </a>
+    </div>
+
+    <!-- Main Order Form -->
+    <form id="orderForm" action="{{ url_for('order_create') }}" method="POST" class="space-y-6">
+
+        <!-- 1. Customer Selection Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+                        <i class="fa-solid fa-user-check text-blue-700"></i>
+                        <span>1. Select Customer</span>
+                    </h2>
+                    <p class="text-xs text-slate-500">Attach order to an existing customer or register a new walk-in client</p>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <button type="button" id="toggleNewCustBtn" onclick="toggleNewCustomer()" class="text-xs text-pink-600 font-bold hover:underline">
+                        + Enter New Walk-in Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- Existing Customer Dropdown -->
+            <div id="existingCustSection" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Select Existing Customer <span class="text-rose-500">*</span>
+                    </label>
+                    <select name="customer_id" id="customerIdSelect" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                        <option value="">-- Choose Customer --</option>
+                        {% for c in customers %}
+                            <option value="{{ c.id }}" {% if prefill_customer_id|string == c.id|string %}selected{% endif %}>
+                                {{ c.customer_code }} - {{ c.full_name }} ({{ c.phone }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <a href="{{ url_for('customer_create') }}" class="text-xs font-bold text-pink-600 hover:text-pink-700 flex items-center space-x-1 mb-2.5">
+                        <i class="fa-solid fa-plus-circle"></i>
+                        <span>Or open full registration form</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Inline New Customer (Hidden by default) -->
+            <div id="newCustSection" class="hidden bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                <div class="text-xs font-bold text-slate-700 flex items-center space-x-2">
+                    <i class="fa-solid fa-user-plus text-blue-700"></i>
+                    <span>Quick New Customer Registration</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Customer Full Name</label>
+                        <input type="text" name="new_customer_name" id="newCustomerName" data-wz-validate="name" data-wz-label="New Customer Name" placeholder="e.g. Joseph Banda"
+                               class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Phone Number (+260)</label>
+                        <input type="tel" name="new_customer_phone" id="newCustomerPhone" data-wz-validate="phone" data-wz-label="New Customer Phone" placeholder="0977 123456"
+                               class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Area / Address</label>
+                        <input type="text" name="new_customer_address" id="newCustomerAddress" data-wz-validate="address" data-wz-label="New Customer Address" placeholder="e.g. Woodlands, Lusaka"
+                               class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Laundry Items & Services Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+                        <i class="fa-solid fa-shirt text-blue-600"></i>
+                        <span>2. Laundry Services &amp; Garments</span>
+                    </h2>
+                    <p class="text-xs text-slate-500">Add the items being submitted for washing, pressing, or dry cleaning</p>
+                </div>
+                <button type="button" onclick="addItemRow()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Add Item Row</span>
+                </button>
+            </div>
+
+            <!-- Table of Items -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left" id="itemsTable">
+                    <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                        <tr>
+                            <th class="py-2.5 px-3 w-1/3">Service / Garment Type</th>
+                            <th class="py-2.5 px-3 w-1/4">Item Description / Fabric</th>
+                            <th class="py-2.5 px-3 w-20 text-center">Qty / kg</th>
+                            <th class="py-2.5 px-3 w-28 text-right">Unit Price (ZMW)</th>
+                            <th class="py-2.5 px-3 w-28 text-right">Line Total (ZMW)</th>
+                            <th class="py-2.5 px-2 text-center w-12"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody" class="divide-y divide-slate-100">
+                        <!-- Default Row 1 -->
+                        <tr class="item-row">
+                            <td class="py-2.5 px-3">
+                                <select name="service_id[]" onchange="onServiceChange(this)" required class="service-select w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                    <option value="">-- Select Service --</option>
+                                    {% for s in services %}
+                                        <option value="{{ s.id }}" data-price="{{ s.price_zmw }}" data-name="{{ s.name }}" data-unit="{{ s.unit_type }}">
+                                            {{ s.name }} ({{ s.price_zmw|currency }} / {{ s.unit_type }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="py-2.5 px-3">
+                                <input type="text" name="item_name[]" placeholder="Item details (color, fabric)" class="item-name w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <input type="hidden" name="item_notes[]" value="">
+                            </td>
+                            <td class="py-2.5 px-3 text-center">
+                                <input type="number" name="quantity[]" value="1" min="0.5" step="0.5" oninput="calculateTotals()" required class="item-qty w-20 px-2 py-2 text-center bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </td>
+                            <td class="py-2.5 px-3 text-right">
+                                <input type="number" name="unit_price[]" value="0.00" min="0" step="0.5" oninput="calculateTotals()" required class="item-price w-24 px-2 py-2 text-right bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </td>
+                            <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 item-total text-sm">
+                                K0.00
+                            </td>
+                            <td class="py-2.5 px-2 text-center">
+                                <button type="button" onclick="removeItemRow(this)" class="text-slate-400 hover:text-rose-600 transition p-1">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Quick Preset Buttons -->
+            <div class="pt-2 flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold text-slate-400">Quick add:</span>
+                {% for s in services[:5] %}
+                    <button type="button" onclick="addSpecificService({{ s.id }}, '{{ s.name|escape }}', {{ s.price_zmw }})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] rounded-lg transition font-medium">
+                        + {{ s.name }} ({{ s.price_zmw|currency }})
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 3. Logistics, Dates & Surcharges -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Left: Logistics & Instructions -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2 border-b border-slate-100 pb-3">
+                    <i class="fa-solid fa-truck text-pink-600"></i>
+                    <span>3. Delivery &amp; Turnaround</span>
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Service Speed</label>
+                        <select name="service_type" id="serviceTypeSelect" onchange="onSpeedChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <option value="Standard">Standard (24h Turnaround)</option>
+                            <option value="Express">Express (Same-Day / 6h)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Collection Type</label>
+                        <select name="delivery_type" id="deliveryTypeSelect" onchange="onDeliveryChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <option value="Walk-in">Customer Walk-in / Drop-off</option>
+                            <option value="Pickup & Delivery">Home Pickup &amp; Delivery</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Target Completion / Due Date &amp; Time</label>
+                    <input type="datetime-local" name="due_date" id="dueDateInput" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+
+                <div id="deliveryAddressBlock" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Delivery Address / Destination <span class="text-rose-500">*</span></label>
+                    <input type="text" name="delivery_address" id="deliveryAddressInput" data-wz-validate="address" data-wz-label="Delivery address" placeholder="Physical location in Lusaka" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Special Care &amp; Washing Instructions</label>
+                    <textarea name="special_instructions" rows="2" placeholder="e.g. Light starch on collars, separate colors, gentle steam on chitenge..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+                </div>
+            </div>
+
+            <!-- Right: Billing Calculation & Initial Payment -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <h2 class="text-sm font-bold text-slate-900 flex items-center space-x-2 border-b border-slate-100 pb-3">
+                    <i class="fa-solid fa-calculator text-blue-600"></i>
+                    <span>4. Pricing &amp; Payment Collection</span>
+                </h2>
+
+                <div class="space-y-2.5 text-xs">
+                    <div class="flex justify-between items-center text-slate-600">
+                        <span>Garments Subtotal:</span>
+                        <span id="displaySubtotal" class="font-mono font-bold text-slate-800 text-sm">K0.00</span>
+                    </div>
+
+                    <div class="flex justify-between items-center text-slate-600">
+                        <span class="flex items-center">
+                            Express Surcharge (ZMW):
+                        </span>
+                        <input type="number" name="express_fee" id="expressFee" value="0.0" min="0" step="5" data-wz-validate="non-negative-number" data-wz-label="Express fee" oninput="calculateTotals()" class="w-24 px-2 py-1 text-right bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono font-bold">
+                    </div>
+
+                    <div class="flex justify-between items-center text-slate-600">
+                        <span>Delivery Fee (ZMW):</span>
+                        <input type="number" name="delivery_fee" id="deliveryFee" value="0.0" min="0" step="5" data-wz-validate="non-negative-number" data-wz-label="Delivery fee" oninput="calculateTotals()" class="w-24 px-2 py-1 text-right bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono font-bold">
+                    </div>
+
+                    <div class="flex justify-between items-center text-slate-600">
+                        <span>Discount / Voucher (ZMW):</span>
+                        <input type="number" name="discount" id="discountFee" value="0.0" min="0" step="5" data-wz-validate="non-negative-number" data-wz-label="Discount" oninput="calculateTotals()" class="w-24 px-2 py-1 text-right bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono font-bold text-pink-600">
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 flex justify-between items-center">
+                        <span class="text-sm font-black text-slate-900">Total Order Amount:</span>
+                        <span id="displayTotal" class="font-mono font-black text-xl text-blue-700">K0.00</span>
+                    </div>
+                </div>
+
+                <!-- Initial Payment Collection Option -->
+                <div class="mt-4 pt-3 border-t border-slate-100 space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-800 flex items-center space-x-1.5">
+                            <i class="fa-solid fa-money-bill-wave text-blue-700"></i>
+                            <span>Collect Deposit / Payment Now</span>
+                        </span>
+                        <button type="button" onclick="payInFull()" class="text-[10px] font-bold text-pink-600 hover:underline">
+                            Fill Full Amount
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Amount (ZMW)</label>
+                            <input type="number" name="initial_payment" id="initialPayment" value="0" min="0" step="1" data-wz-validate="non-negative-number" data-wz-label="Initial payment" placeholder="0.00" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Payment Method</label>
+                            <select name="payment_method" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800">
+                                <option value="Cash">Cash</option>
+                                <option value="MTN Mobile Money">MTN Mobile Money</option>
+                                <option value="Airtel Money">Airtel Money</option>
+                                <option value="Zamtel Kwacha">Zamtel Kwacha</option>
+                                <option value="Bank Transfer / Card">Card / POS</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">MoMo Ref / Receipt Note</label>
+                        <input type="text" name="payment_reference" placeholder="e.g. MTN-98213 or Cash Drawer" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800">
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Form Submit Bar -->
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-xs text-slate-500 flex items-center space-x-2">
+                <i class="fa-solid fa-receipt text-pink-600"></i>
+                <span>Generates official Wash Zambia order ticket, invoice &amp; garments tracking ID.</span>
+            </div>
+
+            <div class="flex items-center space-x-3 w-full sm:w-auto">
+                <a href="{{ url_for('orders_list') }}" class="w-full sm:w-auto text-center px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+                    Cancel
+                </a>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-blue-700 to-pink-600 hover:from-blue-800 hover:to-pink-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Confirm &amp; Place Order</span>
+                </button>
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Service Data Dictionary for JavaScript -->
+<script>
+    const serviceList = [
+        {% for s in services %}
+            { id: {{ s.id }}, name: "{{ s.name|escape }}", price: {{ s.price_zmw }}, unit: "{{ s.unit_type }}" },
+        {% endfor %}
+    ];
+
+    function toggleNewCustomer() {
+        const newSec = document.getElementById('newCustSection');
+        const custSelect = document.getElementById('customerIdSelect');
+        const newName = document.getElementById('newCustomerName');
+        const newPhone = document.getElementById('newCustomerPhone');
+        const btn = document.getElementById('toggleNewCustBtn');
+
+        if (newSec.classList.contains('hidden')) {
+            newSec.classList.remove('hidden');
+            custSelect.value = '';
+            custSelect.removeAttribute('required');
+            newName.setAttribute('required', 'required');
+            newPhone.setAttribute('required', 'required');
+            btn.textContent = '← Back to Existing Customer';
+        } else {
+            newSec.classList.add('hidden');
+            custSelect.setAttribute('required', 'required');
+            newName.removeAttribute('required');
+            newPhone.removeAttribute('required');
+            btn.textContent = '+ Enter New Walk-in Details';
+        }
+    }
+
+    function onServiceChange(selectElement) {
+        const row = selectElement.closest('tr');
+        const opt = selectElement.options[selectElement.selectedIndex];
+        const qtyInput = row.querySelector('.item-qty');
+        if (opt && opt.value) {
+            const price = parseFloat(opt.dataset.price || 0);
+            const name = opt.dataset.name || '';
+            const unit = opt.dataset.unit || 'piece';
+            row.querySelector('.item-name').value = name;
+            row.querySelector('.item-price').value = price.toFixed(2);
+            if (unit === 'kg') {
+                qtyInput.min = '0.1';
+                qtyInput.step = '0.1';
+            } else {
+                qtyInput.min = '1';
+                qtyInput.step = '1';
+                qtyInput.value = String(Math.max(1, Math.round(parseFloat(qtyInput.value || 1))));
+            }
+        }
+        calculateTotals();
+    }
+
+    function addItemRow() {
+        const tbody = document.getElementById('itemsBody');
+        const tr = document.createElement('tr');
+        tr.className = 'item-row';
+        
+        let optionsHtml = '<option value="">-- Select Service --</option>';
+        serviceList.forEach(s => {
+            optionsHtml += `<option value="${s.id}" data-price="${s.price}" data-name="${s.name}" data-unit="${s.unit}">${s.name} (K${s.price.toFixed(2)} / ${s.unit})</option>`;
+        });
+
+        tr.innerHTML = `
+            <td class="py-2.5 px-3">
+                <select name="service_id[]" onchange="onServiceChange(this)" required class="service-select w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    ${optionsHtml}
+                </select>
+            </td>
+            <td class="py-2.5 px-3">
+                <input type="text" name="item_name[]" placeholder="Item details (color, fabric)" class="item-name w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                <input type="hidden" name="item_notes[]" value="">
+            </td>
+            <td class="py-2.5 px-3 text-center">
+                <input type="number" name="quantity[]" value="1" min="0.5" step="0.5" oninput="calculateTotals()" required class="item-qty w-20 px-2 py-2 text-center bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            </td>
+            <td class="py-2.5 px-3 text-right">
+                <input type="number" name="unit_price[]" value="0.00" min="0" step="0.5" oninput="calculateTotals()" required class="item-price w-24 px-2 py-2 text-right bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 item-total text-sm">
+                K0.00
+            </td>
+            <td class="py-2.5 px-2 text-center">
+                <button type="button" onclick="removeItemRow(this)" class="text-slate-400 hover:text-rose-600 transition p-1">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function addSpecificService(serviceId, name, price) {
+        addItemRow();
+        const rows = document.querySelectorAll('.item-row');
+        const lastRow = rows[rows.length - 1];
+        const select = lastRow.querySelector('.service-select');
+        select.value = serviceId;
+        lastRow.querySelector('.item-name').value = name;
+        lastRow.querySelector('.item-price').value = price.toFixed(2);
+        calculateTotals();
+    }
+
+    function removeItemRow(btn) {
+        const rows = document.querySelectorAll('.item-row');
+        if (rows.length > 1) {
+            btn.closest('tr').remove();
+            calculateTotals();
+        } else {
+            alert("At least one item is required per order.");
+        }
+    }
+
+    function calculateTotals() {
+        let subtotal = 0;
+        const rows = document.querySelectorAll('.item-row');
+        rows.forEach(r => {
+            const qty = parseFloat(r.querySelector('.item-qty').value || 0);
+            const price = parseFloat(r.querySelector('.item-price').value || 0);
+            const line = qty * price;
+            r.querySelector('.item-total').textContent = `K${line.toFixed(2)}`;
+            subtotal += line;
+        });
+
+        document.getElementById('displaySubtotal').textContent = `K${subtotal.toFixed(2)}`;
+
+        const expressFee = parseFloat(document.getElementById('expressFee').value || 0);
+        const deliveryFee = parseFloat(document.getElementById('deliveryFee').value || 0);
+        const discount = parseFloat(document.getElementById('discountFee').value || 0);
+
+        const grandTotal = Math.max(0, subtotal + expressFee + deliveryFee - discount);
+        document.getElementById('displayTotal').textContent = `K${grandTotal.toFixed(2)}`;
+    }
+
+    function payInFull() {
+        const grandTotalText = document.getElementById('displayTotal').textContent.replace('K', '').replace(',', '');
+        document.getElementById('initialPayment').value = parseFloat(grandTotalText || 0);
+    }
+
+    function onSpeedChange() {
+        const speed = document.getElementById('serviceTypeSelect').value;
+        const feeInput = document.getElementById('expressFee');
+        if (speed === 'Express') {
+            feeInput.value = 50.0;
+        } else {
+            feeInput.value = 0.0;
+        }
+        calculateTotals();
+    }
+
+    function onDeliveryChange() {
+        const dtype = document.getElementById('deliveryTypeSelect').value;
+        const block = document.getElementById('deliveryAddressBlock');
+        const addrInp = document.getElementById('deliveryAddressInput');
+        const feeInput = document.getElementById('deliveryFee');
+        if (dtype === 'Pickup & Delivery') {
+            block.classList.remove('hidden');
+            if (addrInp) addrInp.setAttribute('required', 'required');
+            feeInput.value = 25.0; // standard Lusaka delivery
+        } else {
+            block.classList.add('hidden');
+            if (addrInp) addrInp.removeAttribute('required');
+            feeInput.value = 0.0;
+        }
+        calculateTotals();
+    }
+
+    // Set default due date to 24h from now
+    document.addEventListener('DOMContentLoaded', () => {
+        const now = new Date();
+        now.setHours(now.getHours() + 24);
+        const iso = now.toISOString().slice(0, 16);
+        const dueInput = document.getElementById('dueDateInput');
+        if (dueInput && !dueInput.value) {
+            dueInput.value = iso;
+        }
+        calculateTotals();
+    });
+</script>
+{% endblock %}

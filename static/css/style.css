@@ -1,0 +1,352 @@
+/* Wash Zambia Custom Styles */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+    --wash-blue: #0284c7;
+    --wash-pink: #db2777;
+    --wash-blue-glow: rgba(2, 132, 199, 0.35);
+    --wash-pink-glow: rgba(219, 39, 119, 0.35);
+    --wz-primary: #2563eb;
+    --wz-primary-dark: #1d4ed8;
+    --wz-accent: #db2777;
+    --wz-accent-dark: #be185d;
+    --wz-tint: #eff6ff;
+    --wz-border: #bfdbfe;
+}
+
+html[data-accent="ocean-sky"] {
+    --wz-primary: #1e40af;
+    --wz-primary-dark: #1e3a8a;
+    --wz-accent: #0284c7;
+    --wz-accent-dark: #0369a1;
+    --wz-tint: #f0f9ff;
+    --wz-border: #bae6fd;
+}
+
+html[data-accent="indigo-violet"] {
+    --wz-primary: #4338ca;
+    --wz-primary-dark: #3730a3;
+    --wz-accent: #7c3aed;
+    --wz-accent-dark: #6d28d9;
+    --wz-tint: #eef2ff;
+    --wz-border: #c7d2fe;
+}
+
+html[data-accent="crimson-rose"] {
+    --wz-primary: #be185d;
+    --wz-primary-dark: #9d174d;
+    --wz-accent: #e11d48;
+    --wz-accent-dark: #be123c;
+    --wz-tint: #fff1f2;
+    --wz-border: #fecdd3;
+}
+
+html[data-accent="slate-cobalt"] {
+    --wz-primary: #334155;
+    --wz-primary-dark: #1e293b;
+    --wz-accent: #1d4ed8;
+    --wz-accent-dark: #1e40af;
+    --wz-tint: #f8fafc;
+    --wz-border: #cbd5e1;
+}
+
+.settings-hero-banner {
+    background-image: linear-gradient(135deg, var(--wz-primary-dark), var(--wz-primary), var(--wz-accent));
+}
+
+.wz-accent-gradient {
+    background-image: linear-gradient(to right, var(--wz-primary), var(--wz-accent)) !important;
+}
+
+/* Live accent overrides across Admin Sidebar & Operations Control Center */
+html[data-accent]:not([data-accent="blue-pink"]) #adminSidebar nav a[class*="from-blue-600"],
+html[data-accent]:not([data-accent="blue-pink"]) #adminSidebar [class*="from-blue-600"][class*="to-pink-600"],
+html[data-accent]:not([data-accent="blue-pink"]) #adminShell [class*="from-blue-600"][class*="to-pink-600"],
+html[data-accent]:not([data-accent="blue-pink"]) #adminShell [class*="from-blue-700"][class*="to-pink-600"],
+html[data-accent]:not([data-accent="blue-pink"]) #adminShell [class*="from-blue-800"][class*="to-pink-600"] {
+    background-image: linear-gradient(to right, var(--wz-primary), var(--wz-accent)) !important;
+}
+
+html[data-accent]:not([data-accent="blue-pink"]) #adminSidebar a[class*="from-pink-600"][class*="to-pink-500"] {
+    background-image: linear-gradient(to right, var(--wz-accent), var(--wz-primary)) !important;
+}
+
+html[data-accent]:not([data-accent="blue-pink"]) #adminShell button.bg-blue-700,
+html[data-accent]:not([data-accent="blue-pink"]) #adminShell a.bg-blue-600,
+html[data-accent]:not([data-accent="blue-pink"]) #adminShell button.bg-blue-600 {
+    background-color: var(--wz-primary) !important;
+}
+
+html[data-accent]:not([data-accent="blue-pink"]) #adminShell button.bg-pink-600,
+html[data-accent]:not([data-accent="blue-pink"]) #adminShell a.bg-pink-600 {
+    background-color: var(--wz-accent) !important;
+}
+
+html[data-accent]:not([data-accent="blue-pink"]) #adminSidebar .text-pink-400,
+html[data-accent]:not([data-accent="blue-pink"]) #adminShell .wz-accent-text {
+    color: var(--wz-accent) !important;
+}
+
+html[data-accent]:not([data-accent="blue-pink"]) #adminSidebar .text-blue-400,
+html[data-accent]:not([data-accent="blue-pink"]) #adminShell .wz-primary-text {
+    color: var(--wz-primary) !important;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+    background: #0284c7;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #db2777;
+}
+
+/* ========================================================== */
+/* BLACK THEME (DARK / MIDNIGHT EXECUTIVE MODE)               */
+/* ========================================================== */
+body.theme-black {
+    background-color: #070a12 !important;
+    color: #f1f5f9 !important;
+}
+
+.theme-black header,
+.theme-black nav {
+    background-color: rgba(9, 13, 22, 0.96) !important;
+    border-color: #1e293b !important;
+    color: #f8fafc !important;
+}
+
+.theme-black .bg-white,
+.theme-black .auth-glass-card {
+    background-color: rgba(15, 23, 42, 0.94) !important;
+    color: #f8fafc !important;
+    border-color: #1e293b !important;
+}
+
+.theme-black .bg-slate-50,
+.theme-black .bg-slate-100,
+.theme-black .bg-slate-100\/70 {
+    background-color: #131c2e !important;
+    color: #e2e8f0 !important;
+    border-color: #1e293b !important;
+}
+
+.theme-black .bg-slate-200 {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+.theme-black .text-slate-900,
+.theme-black .text-slate-800,
+.theme-black .text-slate-700 {
+    color: #f8fafc !important;
+}
+
+.theme-black .text-slate-600,
+.theme-black .text-slate-500 {
+    color: #94a3b8 !important;
+}
+
+.theme-black .border-slate-200,
+.theme-black .border-slate-100,
+.theme-black .border-slate-200\/80,
+.theme-black .border-slate-200\/90 {
+    border-color: #1e293b !important;
+}
+
+.theme-black .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.theme-black .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+.theme-black .divide-slate-200\/70 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #1e293b !important;
+}
+
+.theme-black input,
+.theme-black select,
+.theme-black textarea {
+    background-color: #162032 !important;
+    color: #ffffff !important;
+    border-color: #334155 !important;
+}
+
+.theme-black input::placeholder,
+.theme-black textarea::placeholder {
+    color: #64748b !important;
+}
+
+.theme-black .shadow-sm,
+.theme-black .shadow-md,
+.theme-black .shadow-lg,
+.theme-black .shadow-xl {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Print Styles */
+@media print {
+    nav, footer, .no-print, #mobileMenu, #mobileMenuBtn, .theme-toggle-btn {
+        display: none !important;
+    }
+    body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+    }
+    .print-card {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+}
+
+/* ========================================================== */
+/* LIVE HERO PHOTO & TYPOGRAPHY ANIMATIONS                    */
+/* ========================================================== */
+@keyframes heroLivePan {
+    0% {
+        transform: scale(1.0) translate3d(0, 0, 0);
+    }
+    50% {
+        transform: scale(1.06) translate3d(-1.2%, -0.8%, 0);
+    }
+    100% {
+        transform: scale(1.03) translate3d(0.8%, -0.4%, 0);
+    }
+}
+
+@keyframes heroFadeUp {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes heroBubbleFloat {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.25;
+    }
+    50% {
+        transform: translate3d(6px, -18px, 0) scale(1.08);
+        opacity: 0.45;
+    }
+}
+
+@keyframes heroPhoneRing {
+    0%, 60%, 100% {
+        transform: rotate(0deg);
+    }
+    10%, 30% {
+        transform: rotate(-14deg);
+    }
+    20%, 40% {
+        transform: rotate(14deg);
+    }
+}
+
+.hero-live-photo {
+    animation: heroLivePan 18s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+.hero-fade-up {
+    animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-delay-1 { animation-delay: 0.10s; }
+.hero-delay-2 { animation-delay: 0.20s; }
+.hero-delay-3 { animation-delay: 0.30s; }
+.hero-delay-4 { animation-delay: 0.40s; }
+.hero-delay-5 { animation-delay: 0.50s; }
+.hero-delay-6 { animation-delay: 0.60s; }
+
+.hero-bubble {
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.72), rgba(147, 197, 253, 0.25) 45%, rgba(244, 114, 182, 0.2) 85%, rgba(255, 255, 255, 0.45));
+    box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.55), 0 4px 16px rgba(37, 99, 235, 0.18);
+    animation: heroBubbleFloat 7s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.landing-bubbles-layer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes soapBubbleRise {
+    0% {
+        transform: translate3d(0, 108vh, 0) scale(0.85);
+        opacity: 0;
+    }
+    12% {
+        opacity: 0.85;
+    }
+    50% {
+        transform: translate3d(18px, 48vh, 0) scale(1.03);
+        opacity: 0.78;
+    }
+    88% {
+        opacity: 0.62;
+    }
+    100% {
+        transform: translate3d(-16px, -18vh, 0) scale(1.1);
+        opacity: 0;
+    }
+}
+
+.soap-bubble {
+    position: absolute;
+    bottom: -80px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.92) 0%, rgba(191, 219, 254, 0.52) 38%, rgba(251, 207, 232, 0.44) 72%, rgba(255, 255, 255, 0.68) 100%);
+    box-shadow: inset -4px -6px 14px rgba(59, 130, 246, 0.28), inset 4px 4px 12px rgba(255, 255, 255, 0.9), 0 6px 20px rgba(219, 39, 119, 0.16);
+    animation: soapBubbleRise 14s linear infinite;
+    will-change: transform, opacity;
+}
+
+.soap-bubble.hero-bubble {
+    animation: heroBubbleFloat 7s ease-in-out infinite;
+}
+
+.soap-bubble::after {
+    content: "";
+    position: absolute;
+    top: 18%;
+    left: 22%;
+    width: 28%;
+    height: 18%;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.85);
+    transform: rotate(-28deg);
+}
+
+.hero-phone-ring {
+    display: inline-block;
+    animation: heroPhoneRing 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-live-photo,
+    .hero-fade-up,
+    .hero-bubble,
+    .soap-bubble,
+    .hero-phone-ring {
+        animation: none !important;
+    }
+}

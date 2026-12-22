@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Account OTP - Wash Zambia{% endblock %}
+
+{% block page_background %}
+<div class="fixed inset-0 z-0 overflow-hidden bg-blue-950" aria-hidden="true">
+    <img src="{{ url_for('static', filename='images/hero_why_choose_live.jpg') }}"
+         alt="Wash Zambia Laundry Studio"
+         class="hero-live-photo w-full h-full object-cover object-center opacity-70">
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-950/85 via-blue-900/75 to-pink-950/75"></div>
+    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-pink-500/25 blur-3xl"></div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-[75vh] flex items-center justify-center py-6">
+    <div class="auth-glass-card w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl border border-white/60 shadow-2xl p-8 space-y-6">
+
+        <div class="text-center space-y-2">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-pink-600 text-white mx-auto flex items-center justify-center text-2xl shadow-md">
+                <i class="fa-solid fa-envelope-circle-check"></i>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Verify Your Email</h1>
+            <p class="text-xs text-slate-500">
+                Sent to <span class="font-bold text-slate-700">{{ pending.email_masked }}</span> for
+                <span class="font-mono font-bold text-blue-700">@{{ pending.username }}</span>
+                (expires at {{ pending.expires_at }})
+            </p>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-1.5">
+            <div class="flex items-center space-x-2 text-xs font-bold text-blue-900">
+                <i class="fa-solid fa-shield-halved text-pink-600 text-base"></i>
+                <span>One-Time Registration OTP Sent</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Check your inbox at <span class="font-mono font-bold text-slate-800">{{ pending.email_masked }}</span> and enter the 6-digit OTP below to complete your account registration.
+            </p>
+        </div>
+
+        <form action="{{ url_for('verify_registration_otp') }}" method="POST" class="space-y-4">
+            <input type="hidden" name="action" value="verify">
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Verification OTP Code *</label>
+                <div class="relative">
+                    <i class="fa-solid fa-key absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="text" name="otp_code" required autofocus data-wz-validate="otp" data-wz-label="Verification OTP" placeholder="e.g. WZ-123456"
+                           class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-blue-700 to-pink-600 hover:from-blue-800 hover:to-pink-700 text-white font-bold text-sm rounded-xl transition shadow-lg flex items-center justify-center space-x-2">
+                <span>Verify OTP &amp; Create Account</span>
+                <i class="fa-solid fa-arrow-right text-pink-200"></i>
+            </button>
+        </form>
+
+        <div class="space-y-2 text-center">
+            <div id="regResendTimerText" class="text-[11px] font-semibold text-slate-500">
+                {% if resend_wait and resend_wait > 0 %}
+                    You can request another OTP in <span id="regResendSeconds" class="font-mono font-black text-pink-600">{{ resend_wait }}</span>s
+                {% else %}
+                    Didn't receive the OTP?
+                {% endif %}
+            </div>
+            <form action="{{ url_for('verify_registration_otp') }}" method="POST">
+                <input type="hidden" name="action" value="resend">
+                <button type="submit" {% if resend_wait and resend_wait > 0 %}disabled{% endif %}
+                        class="reg-resend-btn w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-slate-700 transition flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-paper-plane text-pink-600 text-sm"></i>
+                    <span>Resend Verification OTP</span>
+                </button>
+            </form>
+        </div>
+
+        <script>
+            (function () {
+                let remaining = {{ resend_wait|default(0)|int }};
+                const statusEl = document.getElementById('regResendTimerText');
+                const buttons = document.querySelectorAll('.reg-resend-btn');
+                if (remaining > 0 && statusEl) {
+                    const timer = setInterval(function () {
+                        remaining -= 1;
+                        if (remaining <= 0) {
+                            clearInterval(timer);
+                            statusEl.textContent = "Didn't receive the OTP?";
+                            buttons.forEach(function (btn) {
+                                btn.disabled = false;
+                            });
+                        } else {
+                            const secEl = document.getElementById('regResendSeconds');
+                            if (secEl) secEl.textContent = String(remaining);
+                        }
+                    }, 1000);
+                }
+            })();
+        </script>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200/80 text-xs text-slate-500">
+            <a href="{{ url_for('register') }}" class="text-blue-700 font-bold hover:underline">Change registration details</a>
+            <a href="{{ url_for('login') }}" class="text-pink-600 font-bold hover:underline">Back to Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

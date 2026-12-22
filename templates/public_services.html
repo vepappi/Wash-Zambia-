@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Services & Pricing (ZMW) - Wash Zambia{% endblock %}
+
+{% block content %}
+<div class="space-y-12 pb-12">
+
+    <!-- PRICING CATALOG (IN ZAMBIAN KWACHA) -->
+    <div id="services-section" class="bg-white dark:bg-slate-900 p-8 sm:p-10 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-8">
+        
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 dark:bg-blue-950/50 dark:text-blue-300 px-3 py-1 rounded-full border border-blue-200 dark:border-blue-800">
+                    Transparent Price List
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-2">Services &amp; Standard Rates (ZMW)</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Official Wash Zambia rates in Zambian Kwacha (K). Same-day express available.</p>
+            </div>
+            <a href="{{ url_for('request_service') }}" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center space-x-2">
+                <i class="fa-solid fa-plus text-pink-300"></i>
+                <span>Book Laundry Service</span>
+            </a>
+        </div>
+
+        <!-- Categories Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for cat_name, cat_services in categories.items() %}
+                <div class="bg-slate-50 dark:bg-slate-800/80 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-700 flex flex-col justify-between hover:shadow-md transition">
+                    <div>
+                        <div class="flex items-center space-x-2.5 mb-4 pb-3 border-b border-slate-200 dark:border-slate-700">
+                            <div class="w-8 h-8 rounded-xl bg-blue-700 text-white flex items-center justify-center text-xs font-bold">
+                                <i class="fa-solid fa-tag text-pink-300"></i>
+                            </div>
+                            <h2 class="font-extrabold text-slate-900 dark:text-white text-sm">{{ cat_name }}</h2>
+                        </div>
+
+                        <div class="divide-y divide-slate-200/70 dark:divide-slate-700">
+                            {% for svc in cat_services %}
+                                <div class="py-2.5 flex justify-between items-start gap-2">
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-800 dark:text-slate-200">{{ svc.name }}</div>
+                                        <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ svc.description }}</div>
+                                    </div>
+                                    <div class="text-right flex-shrink-0">
+                                        <span class="font-mono font-black text-xs text-pink-600">{{ svc.price_zmw|currency }}</span>
+                                        <span class="text-[10px] text-slate-500 dark:text-slate-400 block">/ {{ svc.unit_type }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-[11px] text-slate-500 dark:text-slate-400">
+                        <span><i class="fa-regular fa-clock mr-1 text-blue-500"></i> Turnaround: 24-48 hrs</span>
+                        <a href="{{ url_for('request_service') }}" class="text-blue-700 hover:text-pink-600 font-bold transition">Select &rarr;</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <!-- ZAMBIAN PAYMENT METHODS & DIRECT WHATSAPP REACH-OUT -->
+    <div class="bg-gradient-to-r from-blue-950 via-slate-900 to-pink-950 rounded-3xl p-8 sm:p-10 text-white shadow-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            
+            <div class="space-y-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-pink-300 bg-white/10 px-3 py-1 rounded-full border border-white/10 inline-block">
+                    Seamless Mobile Money &amp; Card Payments
+                </span>
+                <h2 class="text-2xl font-black text-white">Instant Payment Reconciliation</h2>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Settle your laundry orders directly online or upon collection with official Zambian payment methods:
+                </p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="bg-white/10 p-3 rounded-2xl border border-white/15">
+                        <div class="text-pink-400 font-black text-sm">MTN MoMo</div>
+                        <div class="text-xs text-white mt-1 font-mono font-bold">{{ settings.momo_mtn }}</div>
+                    </div>
+                    <div class="bg-white/10 p-3 rounded-2xl border border-white/15">
+                        <div class="text-pink-300 font-black text-sm">Airtel Money</div>
+                        <div class="text-xs text-white mt-1 font-mono font-bold">{{ settings.momo_airtel }}</div>
+                    </div>
+                    <div class="bg-white/10 p-3 rounded-2xl border border-white/15">
+                        <div class="text-blue-300 font-black text-sm">Zamtel</div>
+                        <div class="text-xs text-white mt-1 font-mono font-bold">{{ settings.momo_zamtel }}</div>
+                    </div>
+                    <div class="bg-white/10 p-3 rounded-2xl border border-white/15">
+                        <div class="text-blue-200 font-black text-sm">Visa/Master</div>
+                        <div class="text-[10px] text-slate-300 mt-1">Online &amp; POS</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direct WhatsApp Client Contact Card -->
+            <div class="bg-slate-900/90 backdrop-blur-md p-6 rounded-3xl border border-white/15 space-y-4">
+                <div class="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-pink-400">
+                    <i class="fa-brands fa-whatsapp text-green-400 text-base"></i>
+                    <span>Direct WhatsApp Customer Care</span>
+                </div>
+                <p class="text-sm font-bold text-white">
+                    You can reach us through:
+                </p>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Click any of our official lines below to chat with us directly on WhatsApp for pickups, inquiries, or order updates:
+                </p>
+                <div class="space-y-2.5">
+                    <a href="https://wa.me/260972621433?text=Hello%20Wash%20Zambia%2C%20I%20would%20like%20to%20inquire%20about%20your%20laundry%20services" target="_blank" rel="noopener noreferrer"
+                       class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 hover:bg-green-950/50 border border-white/15 hover:border-green-400/50 text-xs transition group">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-8 h-8 rounded-xl bg-green-600 text-white flex items-center justify-center text-base shadow-sm">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </span>
+                            <div>
+                                <div class="font-black text-white text-sm group-hover:text-green-300 transition">Airtel: <span class="font-mono">0972621433</span></div>
+                                <div class="text-slate-400 text-[11px]">Click to open WhatsApp chat</div>
+                            </div>
+                        </div>
+                        <span class="text-green-400 font-bold group-hover:text-green-300 flex items-center space-x-1">
+                            <span>WhatsApp</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </span>
+                    </a>
+
+                    <a href="https://wa.me/260764304163?text=Hello%20Wash%20Zambia%2C%20I%20would%20like%20to%20inquire%20about%20your%20laundry%20services" target="_blank" rel="noopener noreferrer"
+                       class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 hover:bg-green-950/50 border border-white/15 hover:border-green-400/50 text-xs transition group">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-8 h-8 rounded-xl bg-green-600 text-white flex items-center justify-center text-base shadow-sm">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </span>
+                            <div>
+                                <div class="font-black text-white text-sm group-hover:text-green-300 transition">MTN: <span class="font-mono">0764304163</span></div>
+                                <div class="text-slate-400 text-[11px]">Click to open WhatsApp chat</div>
+                            </div>
+                        </div>
+                        <span class="text-green-400 font-bold group-hover:text-green-300 flex items-center space-x-1">
+                            <span>WhatsApp</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

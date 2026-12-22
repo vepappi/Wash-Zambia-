@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Book Laundry Pickup - Wash Zambia{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8 py-4">
+
+    <!-- Hero Banner -->
+    <div class="text-center space-y-3">
+        <div class="inline-flex items-center space-x-2 bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full border border-blue-200">
+            <i class="fa-solid fa-truck-pickup text-pink-600"></i>
+            <span>Doorstep Laundry Pickup &amp; Delivery across Lusaka</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            Schedule Your Fabric Care Pickup
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+            Let Wash Zambia handle the washing, ironing, and dry cleaning. Our team collects from your home or office, processes your garments professionally, and returns them fresh and crisp.
+        </p>
+    </div>
+
+    <!-- Delivery Visual Banner -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-sm p-4">
+        <div class="flex items-center space-x-4">
+            <img src="{{ url_for('static', filename='images/real_storefront.jpg') }}" alt="Wash Zambia Storefront & Dispatch" class="w-28 h-28 rounded-2xl object-cover shadow-sm flex-shrink-0">
+            <div class="text-xs space-y-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                    Doorstep Delivery
+                </span>
+                <h3 class="font-bold text-slate-900 text-sm">Delivered in Branded Opaque Bags</h3>
+                <p class="text-slate-500 text-[11px] leading-relaxed">
+                    Our Lusaka courier collects and delivers your garments sealed in non-transparent Wash Zambia packaging for freshness and privacy.
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4 border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-4">
+            <img src="{{ url_for('static', filename='images/real_pink_suit_bag.webp') }}" alt="Wash Zambia Executive Suit Bag" class="w-28 h-28 rounded-2xl object-cover shadow-sm flex-shrink-0">
+            <div class="text-xs space-y-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-pink-700 bg-pink-50 px-2 py-0.5 rounded border border-pink-200">
+                    Executive Garment Covers
+                </span>
+                <h3 class="font-bold text-slate-900 text-sm">Suits &amp; Formal Wear Care</h3>
+                <p class="text-slate-500 text-[11px] leading-relaxed">
+                    Delivered on hangers in protective suit garment covers to keep your business attire and dresses completely wrinkle-free.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Form Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10">
+        <form action="{{ url_for('request_service') }}" method="POST" class="space-y-8">
+            
+            <!-- Step 1: Select Services -->
+            <div class="space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-pink-600">STEP 1</span>
+                    <h2 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                        <i class="fa-solid fa-shirt text-blue-600"></i>
+                        <span>Select the Services You Need</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Select all laundry types you want collected (physical count will be verified on pickup)</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {% for svc in services %}
+                        <label class="relative flex items-start p-3.5 rounded-2xl border border-slate-200 hover:border-pink-500 bg-slate-50 hover:bg-pink-50/30 cursor-pointer transition select-none group">
+                            <input type="checkbox" name="service_ids[]" value="{{ svc.id }}" class="mt-1 h-4 w-4 rounded border-slate-300 text-pink-600 focus:ring-pink-500">
+                            <div class="ml-3 space-y-0.5">
+                                <span class="block text-xs font-bold text-slate-900 group-hover:text-pink-600 transition">{{ svc.name }}</span>
+                                <span class="block text-[11px] font-mono font-bold text-blue-700">{{ svc.price_zmw|currency }} / {{ svc.unit_type }}</span>
+                                <span class="block text-[10px] text-slate-400 line-clamp-2 leading-tight">{{ svc.description }}</span>
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Step 2: Contact Information -->
+            <div class="space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-pink-600">STEP 2</span>
+                    <h2 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                        <i class="fa-solid fa-user-circle text-pink-600"></i>
+                        <span>Your Contact Details</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">How our delivery driver and tracking notifications can reach you</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Full Name <span class="text-pink-600">*</span>
+                        </label>
+                        <input type="text" name="full_name" required data-wz-validate="name" data-wz-label="Full Name" value="{{ customer_profile.full_name if customer_profile else (current_user.full_name if current_user else '') }}" placeholder="e.g. Natasha Lungu"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Phone Number (Zambia) <span class="text-pink-600">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-xs text-slate-400 font-bold font-mono">+260</span>
+                            <input type="tel" name="phone" required data-wz-validate="phone" data-wz-label="Phone number" value="{{ customer_profile.phone if customer_profile else (current_user.phone if current_user else '') }}" placeholder="0977 123456"
+                                   class="w-full pl-14 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Email Address <span class="text-slate-400 font-normal">(Optional)</span>
+                        </label>
+                        <input type="email" name="email" data-wz-validate="email" data-wz-label="Email address" value="{{ customer_profile.email if customer_profile else (current_user.email if current_user else '') }}" placeholder="yourname@gmail.com"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Location & Pickup Schedule -->
+            <div class="space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-pink-600">STEP 3</span>
+                    <h2 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                        <i class="fa-solid fa-map-location-dot text-blue-600"></i>
+                        <span>Pickup Location &amp; Preferred Time</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Where in Lusaka our vehicle should collect the garments</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Physical Address / Neighborhood in Lusaka <span class="text-pink-600">*</span>
+                        </label>
+                        <input type="text" name="address" id="pickupAddress" required data-wz-validate="address" data-wz-minlen="5" data-wz-label="Pickup & Delivery Address" value="{{ customer_profile.address if customer_profile and customer_profile.address else '' }}" placeholder="e.g. Plot 14, Leopards Hill Road, Kabulonga"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <span class="text-[10px] text-slate-400 font-medium">Quick tap:</span>
+                            <button type="button" onclick="setLoc('Kabulonga')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-md">Kabulonga</button>
+                            <button type="button" onclick="setLoc('Woodlands')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-md">Woodlands</button>
+                            <button type="button" onclick="setLoc('Rhodes Park')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-md">Rhodes Park</button>
+                            <button type="button" onclick="setLoc('Roma Park')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-md">Roma Park</button>
+                            <button type="button" onclick="setLoc('Olympia Park')" class="text-[10px] px-2 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-md">Olympia</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Preferred Pickup Date &amp; Time
+                        </label>
+                        <input type="datetime-local" name="pickup_date" id="pickupDate"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                        <span class="text-[10px] text-slate-400 mt-1 block">Pickups operate Monday to Saturday, 08:00 to 17:00</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Special Instructions / Garment Notes
+                    </label>
+                    <textarea name="instructions" rows="2" placeholder="e.g. 5 business shirts, 1 dry clean suit, please call upon arrival at the gate..."
+                              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition"></textarea>
+                </div>
+            </div>
+
+            <!-- Delivery Fee & MoMo Notice -->
+            <div class="bg-blue-50/60 rounded-2xl p-4 border border-blue-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-shield-check text-pink-600"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-800">Affordable K25 Lusaka Citywide Pickup &amp; Return</div>
+                        <div class="text-slate-500 text-[11px]">Pay via MTN Mobile Money, Airtel Money or Cash when driver arrives.</div>
+                    </div>
+                </div>
+                <div class="font-mono text-pink-700 font-bold bg-white px-3 py-1.5 rounded-xl border border-blue-200">
+                    K25.00 Delivery Fee
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-2 text-center">
+                <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-pink-600 hover:bg-pink-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-pink-600/20 transition flex items-center justify-center space-x-2 mx-auto">
+                    <i class="fa-solid fa-paper-plane text-blue-200"></i>
+                    <span>Confirm &amp; Book Laundry Pickup</span>
+                </button>
+                <p class="text-[11px] text-slate-400 mt-2">You will instantly receive a live tracking code to monitor your order.</p>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+<script>
+    function setLoc(area) {
+        const inp = document.getElementById('pickupAddress');
+        if (inp.value) {
+            inp.value = inp.value + ', ' + area;
+        } else {
+            inp.value = area;
+        }
+        inp.focus();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const now = new Date();
+        now.setHours(now.getHours() + 2);
+        const iso = now.toISOString().slice(0, 16);
+        const dtInp = document.getElementById('pickupDate');
+        if (dtInp && !dtInp.value) {
+            dtInp.value = iso;
+        }
+    });
+</script>
+{% endblock %}
